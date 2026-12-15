@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>QIMBY · Cases</title>
+<meta name="claude:search" content="Marketing website mockup for QIMBY, an equipment health system for restaurant chains: temperature sensors in walk-in coolers, freezers, kitchens and dining rooms, early alerts, preventive maintenance and daily or weekly reports. Light, minimal page with soft blue accents, an animated hero with a restaurant illustration and mascot characters, a platform dashboard mockup, role sections, pricing and a pilot request form. Similar to a SaaS or IoT landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   calm, minimal, trustworthy; soft blue accents, wide side margins (per approved hero TZ)
+   IDEA    an equipment health report: every unit green, one caught early
+   PICTURE the approved hero illustration with live HTML cards animating a cooler failure
+   COLOUR  near-white blue ground, navy ink and buttons, QIMBY blue, green/yellow/red status
+   TYPE    Inter, heavy headlines, regular body
+   LAYOUT  text left / illustration right on top, then calm full-width bands */
+
+/* =========================================================
+   1. BRAND COLOURS & FONT: change them here
+   ========================================================= */
+:root{
+  --bg:#f7faff;          /* page background */
+  --white:#ffffff;       /* cards */
+  --soft:#eef4fd;        /* soft blue bands */
+  --line:#e2e9f3;        /* thin lines */
+  --ink:#14213d;         /* headings & main text */
+  --mute:#5b6780;        /* secondary text */
+  --navy:#24344f;        /* main buttons */
+  --blue:#2f6fed;        /* QIMBY blue accent */
+  --blue-bg:#e6efff;     /* pale blue */
+  --ok:#22b07d;          /* normal */
+  --warn:#f2b705;        /* warning */
+  --bad:#e5383b;         /* critical */
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --side:max(16px,7vw);  /* side margins */
+  color-scheme:light;
+}
+
+/* =========================================================
+   2. BASE
+   ========================================================= */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1280px;margin:0 auto}
+.band{padding:clamp(64px,8vw,120px) var(--side)}
+h1,h2,h3{margin:0;color:var(--ink);letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(40px,5.2vw,68px);font-weight:800}
+h2{font-size:clamp(30px,3.6vw,46px);font-weight:800}
+h3{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+p{margin:0}
+.kicker{color:var(--blue);font-weight:600;font-size:15px;display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.kicker::after{content:"";width:56px;height:2px;background:linear-gradient(90deg,var(--blue),transparent)}
+.lead{font-size:clamp(17px,1.4vw,20px);color:var(--mute);max-width:34em}
+.muted{color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:10px;font:600 16px var(--font);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px #24344f80}
+.btn.main{background:var(--navy);color:#fff}
+.btn.main:hover{background:#1a2740}
+.btn.ghost{background:var(--white);border-color:var(--line);color:var(--ink)}
+.btn svg{width:16px;height:16px;flex:none}
+.btn{white-space:nowrap;flex-wrap:nowrap}
+.bi{display:flex;align-items:center;gap:10px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 64px;align-items:end;margin-bottom:clamp(36px,4vw,60px)}
+@media(max-width:880px){.sec-head{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:28px;display:grid;gap:12px;align-content:start;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -24px #14213d40}
+.ic{width:48px;height:48px;border-radius:12px;background:var(--blue-bg);color:var(--blue);display:grid;place-items:center}
+.ic svg{width:24px;height:24px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:880px){.g3{grid-template-columns:minmax(0,1fr)}}
+.soft{background:var(--soft)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/* =========================================================
+   3. HEADER & DROPDOWNS
+   ========================================================= */
+header{position:sticky;top:0;z-index:20;background:#ebf2fdf2;backdrop-filter:blur(12px);border-bottom:1px solid #dde7f6;padding:0 var(--side)} /* header band: slightly bluer than the page */
+header.scrolled{box-shadow:0 6px 20px -14px #14213d40}
+.nav{display:flex;align-items:center;gap:20px;min-height:88px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;font-size:32px;letter-spacing:-.035em;line-height:1}
+.logo .qmark{width:1.3em;height:1.3em;flex:none}
+.logo b{margin-left:1px}
+.logo b{color:var(--blue)}
+.menu{display:flex;gap:6px;margin:0 auto;list-style:none;padding:0}
+.menu>li{position:relative}
+.menu>li>a,.menu>li>button{display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:8px;font:500 16px var(--font);color:var(--ink);text-decoration:none;background:none;border:0;cursor:pointer}
+.menu>li>a:hover,.menu>li>button:hover{background:#ffffffb3}
+.menu svg{width:14px;height:14px;transition:transform .2s}
+.drop{position:absolute;top:calc(100% + 6px);left:0;min-width:250px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 40px -20px #14213d50;padding:8px;display:none}
+.drop a{display:grid;gap:2px;padding:10px 12px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px}
+.drop a span{font-weight:400;font-size:13px;color:var(--mute)}
+.drop a:hover{background:var(--soft)}
+.menu li:hover .drop,.menu li.open .drop,.menu li:focus-within .drop{display:block}
+.menu li.open svg{transform:rotate(180deg)}
+.login{text-decoration:none;font-weight:500;padding:10px 12px}
+.nav .btn{display:inline-flex;align-items:center;line-height:1;height:46px;min-height:46px;padding:0 20px;font-size:15px}
+.burger{display:none;margin-left:auto;width:46px;height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+@media(max-width:1060px){
+  .menu,.login{display:none}.nav>.btn{display:none}.burger{display:grid;place-items:center}
+  header.mob .menu{display:grid;position:absolute;left:0;right:0;top:88px;background:#fff;border-bottom:1px solid var(--line);padding:12px var(--side) 20px;gap:2px}
+  header.mob .drop{position:static;display:block;box-shadow:none;border:0;padding:0 0 6px 14px}
+}
+
+/* =========================================================
+   4. HERO (approved layout)
+   ========================================================= */
+.hero{padding:clamp(36px,5vw,72px) var(--side) 0}
+.hero h1{font-size:clamp(38px,3.9vw,58px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.hero h1 .ul{position:relative;white-space:nowrap}
+.hero h1 .ul::after{content:"";position:absolute;left:12%;right:0;bottom:-.18em;height:.11em;border-radius:9px;background:linear-gradient(90deg,var(--blue),#8fb2ff)}
+.hero .lead{margin:34px 0 40px}
+.cta{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:960px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Illustration with live overlay cards. All positions are % of the picture */
+.scene{position:relative;container-type:inline-size;aspect-ratio:948/550;transform:translateX(-7%)} /* shift picture left so restaurant + Qimby sit centred */
+.scene>img.base{width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 92%,transparent);mask-composite:intersect}
+.ov{position:absolute;background:#fff;border-radius:1.3cqw;box-shadow:0 .6cqw 2cqw -.6cqw #14213d30;display:flex;align-items:center;gap:1.3cqw;padding:0 1.6cqw;transition:box-shadow .5s,border-color .5s;border:.2cqw solid #fff}
+.ov .lbl{font-size:1.45cqw;font-weight:500;line-height:1.2;white-space:nowrap}
+.ov .val{font-size:2.9cqw;font-weight:800;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;transition:color .5s}
+.ov .tx{flex:1}
+.ov .ico{width:3.4cqw;height:3.4cqw;color:var(--blue);flex:none}
+.ov .st{width:2.6cqw;height:2.6cqw;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--ok);color:#fff;transition:background .5s}
+.ov .st svg{width:60%;height:60%}
+#c-dining{left:13.7%;top:34.7%;width:21.7%;height:12.4%}
+#c-kitchen{left:19.7%;top:67.8%;width:21.1%;height:12.4%}
+#c-freezer{left:48.1%;top:70.7%;width:23.4%;height:13.1%}
+#c-cooler{left:46.4%;top:44.7%;width:25.1%;height:15.6%}
+#c-cooler .val{font-size:3.3cqw}
+.scene[data-s=warn] #c-cooler{border-color:var(--warn);box-shadow:0 0 0 .5cqw #f2b70530,0 .6cqw 2cqw -.6cqw #14213d30}
+.scene[data-s=warn] #c-cooler .val{color:#b88a00}
+.scene[data-s=warn] #c-cooler .st{background:var(--warn)}
+.scene[data-s=crit] #c-cooler{border-color:var(--bad);box-shadow:0 0 0 .6cqw #e5383b33,0 0 2.4cqw #e5383b55}
+.scene[data-s=crit] #c-cooler .val{color:var(--bad)}
+.scene[data-s=crit] #c-cooler .st{background:var(--bad)}
+#c-cooler .st{width:3.6cqw;height:3.6cqw}
+#c-cooler .st svg{width:72%;height:72%}
+.scene[data-s=warn] #c-cooler .st,.scene[data-s=crit] #c-cooler .st{animation:blink 1s infinite}
+.scene[data-s=crit] #c-cooler .st{animation-duration:.6s}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 0 0 #e5383b80}50%{opacity:.25;transform:scale(1.12);box-shadow:0 0 0 1cqw #e5383b00}}
+#c-health{left:46.6%;top:0;width:35.6%;height:34.6%;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:.8cqw 1.8cqw;padding:1.4cqw 1.8cqw;align-items:center}
+#c-health .ttl{grid-column:1/-1;font-size:1.8cqw;font-weight:700;line-height:1.2}
+#c-health .sub{display:block;font-size:1.35cqw;font-weight:500;color:var(--mute);margin-top:.3cqw}
+#c-health .sub b{color:var(--blue)}
+.legend small{color:var(--mute);font-size:1.3cqw}
+.ring{width:10.6cqw;height:10.6cqw;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .pct{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:2.6cqw;font-weight:800;line-height:1}
+.ring .pct small{font-size:1.05cqw;font-weight:500;margin-top:.3cqw;line-height:1.15}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:1cqw;font-size:1.65cqw}
+.legend li{display:flex;align-items:center;gap:1cqw;white-space:nowrap}
+.legend i{width:1.3cqw;height:1.3cqw;border-radius:50%}
+/* Right Qimby swaps to the red pointing version on a critical alert */
+.twin{position:absolute;height:auto;transform-origin:50% 100%;transition:opacity .35s ease,transform .45s cubic-bezier(.3,1.6,.5,1)}
+.twin.alert{opacity:0;transform:scale(.92)}
+.scene[data-s=crit] .twin.calm{opacity:0;transform:scale(.96)}
+.scene[data-s=crit] .twin.alert{opacity:1;transform:none}
+.twinshadow{position:absolute;left:74.5%;top:92.4%;width:13.5%;height:3.4%;border-radius:50%;background:radial-gradient(closest-side,#32466e55,#32466e00)}
+#bubble{position:absolute;left:82.6%;top:32.5%;width:17.2%;background:#fff;border:.25cqw solid var(--bad);border-radius:2cqw;padding:1.1cqw 1cqw;text-align:center;font-size:1.6cqw;font-weight:600;line-height:1.25;box-shadow:0 0 2cqw #e5383b40;opacity:0;transform:translateY(1cqw) scale(.94);transition:opacity .5s,transform .5s}
+#bubble b{display:flex;justify-content:center;align-items:center;gap:.8cqw;color:var(--bad);font-size:2.1cqw;font-weight:800}
+#bubble b svg{width:2.3cqw;height:2.3cqw}
+#bubble::after{content:"";position:absolute;left:18%;bottom:-1.3cqw;width:2cqw;height:2cqw;background:#fff;border-right:.25cqw solid var(--bad);border-bottom:.25cqw solid var(--bad);transform:rotate(45deg) skew(8deg,8deg)}
+.scene[data-s=crit] #bubble{opacity:1;transform:none}
+.pulse{position:absolute;width:1.3cqw;height:1.3cqw;margin:-.65cqw;border-radius:50%;background:var(--blue);box-shadow:0 0 0 0 #2f6fed80;animation:ping 2.2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 1.6cqw #2f6fed00}100%{box-shadow:0 0 0 0 #2f6fed00}}
+
+/* Benefits strip */
+.strip{margin:clamp(24px,3vw,40px) 0 0;background:linear-gradient(90deg,#eef4fd,#f4f8ff);border-radius:20px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:26px 10px}
+.strip div{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 10px;white-space:nowrap;font-size:16px;border-left:1px solid var(--line);font-size:17px;line-height:1.35;transition:transform .2s}
+.strip div:first-child{border:0}
+.strip div:hover{transform:translateY(-2px)}
+.strip svg{width:38px;height:38px;color:var(--blue);flex:none;stroke-width:1.5}
+.strip b{display:block;font-weight:700}
+@media(max-width:1200px){.strip{display:flex;flex-wrap:wrap;justify-content:center;row-gap:16px}.strip div{flex:0 0 33.3%}.strip div:nth-child(4){border:0}}
+@media(max-width:960px){.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}.strip div{white-space:normal}.strip div{justify-content:flex-start;border:0}}
+@media(max-width:520px){.strip{grid-template-columns:minmax(0,1fr)}}
+
+/* =========================================================
+   5. HOW IT WORKS: early-warning chart
+   ========================================================= */
+#how .sec-head{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px 40px}
+#how .sec-head .lead{max-width:38em}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:300px;margin-top:22px;padding-top:44px;position:relative}
+.day{display:grid;grid-template-rows:auto 1fr auto auto;height:100%;text-align:center;gap:6px;position:relative}
+.day .pc{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.day .col{display:flex;align-items:flex-end;background:#f1f4f9;border-radius:10px;overflow:hidden}
+.day .col i{display:block;width:100%;border-radius:10px 10px 0 0}
+.day .col{position:relative}
+.day .col::after{content:"";position:absolute;left:0;right:0;bottom:50%;border-top:2px dashed #14213d99}
+.day .tp{font-size:13px;color:var(--mute);white-space:nowrap}
+.day .tp.hot{color:var(--bad);font-weight:600}
+.day .dn{font-size:13px;color:var(--mute)}
+.day .flag{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px}
+.day .flag.al{background:#e7f6ef;color:#13865c;left:0;transform:none}
+.day .flag.br{background:#fdecec;color:#c62a2e;left:auto;right:0;transform:none}
+.dlegend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:14px}
+.dlegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+@media(max-width:520px){.days{gap:5px}.day .pc{font-size:12px}.day .tp,.day .dn{font-size:11px}.day .flag{font-size:12px}}
+.fig.tall{min-height:400px}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:4px;color:var(--mute)}
+.ticks b{color:var(--ink);font-weight:600}
+.ticks li::before{content:"✓ ";color:var(--ok);font-weight:700}
+.acard p.muted{font-size:16px}
+.energy{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:grid;gap:14px}
+.energy h3{font-size:18px}
+.egrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.egrid div{display:grid;gap:4px;padding-left:14px;border-left:3px solid var(--ok)}
+.egrid b{font-size:15px}
+.egrid span{color:var(--mute);font-size:14px;line-height:1.45}
+@media(max-width:960px){.egrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.egrid{grid-template-columns:minmax(0,1fr)}}
+.alerts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1200px){.alerts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.acard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px 24px;display:grid;gap:10px;align-content:start}
+.msg{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:92px;align-content:start;gap:12px;align-items:start;background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:14px;line-height:1.35}
+.msg b{display:block;font-size:15px}
+.msg span{color:var(--mute)}
+.msg small{grid-column:2;color:var(--mute);font-size:13px;white-space:nowrap;margin-top:-6px}
+.msg .dot{width:10px;height:10px;border-radius:50%;margin-top:5px}
+.dot.r{background:var(--bad);box-shadow:0 0 0 4px #e5383b22}
+.dot.y{background:var(--warn);box-shadow:0 0 0 4px #f2b70533}
+.case{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:clamp(36px,4vw,56px);align-items:stretch}
+.story{display:grid;gap:14px;align-content:center}
+.story .big{font-size:clamp(24px,2.4vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.vs{border-radius:14px;padding:14px 16px;display:grid;gap:4px;font-size:15px}
+.vs b{font-size:15px}
+.vs.bad{background:#fdecec}.vs.bad b{color:#c62a2e}
+.vs.good{background:#e7f6ef}.vs.good b{color:#13865c}
+@media(max-width:960px){.alerts,.case{grid-template-columns:minmax(0,1fr)}}
+.how{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:stretch}
+@media(max-width:960px){.how{grid-template-columns:minmax(0,1fr)}}
+.chart{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.fig{position:relative;min-height:340px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px var(--font);fill:var(--mute);paint-order:stroke;stroke:#fff;stroke-width:4px}
+
+/* =========================================================
+   6. PLATFORM mockup (based on the real dashboard)
+   ========================================================= */
+.app{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 40px 80px -50px #14213d50;display:grid;grid-template-columns:260px minmax(0,1fr);overflow:hidden}
+.side{border-right:1px solid var(--line);padding:20px;position:relative}
+.app .side{display:flex;flex-direction:column;min-height:0}
+.app .locs{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+.app .locs li:first-child{border-top:0}
+.side h3{font-size:17px;margin-bottom:14px}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.counts div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mute)}
+.counts b{display:block;font-size:20px;color:var(--ink)}
+.locs{list-style:none;margin:0;padding:0}
+.locs li{display:flex;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);font-size:14px;line-height:1.3}
+.locs li.on{background:var(--soft);border-radius:8px}
+.locs small{display:block;color:var(--mute);font-size:13px}
+.sd{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.sd.bad{background:var(--bad);animation:redpulse 1.4s ease-in-out infinite}
+@keyframes redpulse{0%,100%{opacity:1;box-shadow:0 0 0 0 #e5383b90}50%{opacity:.3;box-shadow:0 0 0 6px #e5383b00}}
+@keyframes redbar{0%,100%{background:#fdecec;border-color:#f6c5c6}50%{background:#f9d2d3;border-color:#e5383b}}
+.main{padding:22px;display:grid;gap:14px;align-content:start}
+.nocall{display:flex;gap:16px;align-items:flex-start;margin-top:28px;padding:18px 20px;background:var(--soft);border:1px solid var(--line);border-radius:16px;max-width:560px}
+.nocall .ic{width:44px;height:44px;border-radius:12px;background:#fff;color:var(--blue);display:grid;place-items:center;flex:none}
+.nocall .ic svg{width:24px;height:24px}
+.nocall b{display:block;font-size:16px;margin-bottom:4px}
+.nocall span{color:var(--mute);font-size:15px;line-height:1.5}
+.alertbar{background:#fdecec;border:1px solid #f6c5c6;border-radius:12px;padding:12px 16px;font-size:14px;animation:redbar 1.4s ease-in-out infinite}
+.alertbar b{display:block}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs span{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:500}
+.tabs span:first-child{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th{font-weight:500;color:var(--mute);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-flex;align-items:center;gap:6px}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.tag.bad{color:var(--bad)}.tag.bad::before{background:var(--bad);animation:redpulse 1.4s ease-in-out infinite}
+@media(max-width:820px){.app .locs{flex:none;max-height:250px}.app{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--line)}}
+.tech{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:880px){.tech{grid-template-columns:minmax(0,1fr)}}
+
+/* =========================================================
+   7. REPORTS
+   ========================================================= */
+.rep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 64px;align-items:center}
+@media(max-width:960px){.rep{grid-template-columns:minmax(0,1fr)}}
+.mail{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 60px -40px #14213d50;overflow:hidden}
+.mail-h{padding:16px 22px;border-bottom:1px solid var(--line);font-size:14px;display:grid;gap:4px}
+.mail-h b{font-size:17px}
+.mail-b{padding:22px;display:grid;gap:16px}
+.dist{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px}
+.dist>div{display:grid;gap:2px}.dist b{font-size:20px}
+.hp{font-size:26px;font-weight:700;color:var(--ok);letter-spacing:-.02em;text-align:right;line-height:1}
+.hp small{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0;margin-top:4px}
+.sum{display:flex;gap:8px;flex-wrap:wrap}
+.sum span{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--soft)}
+.sum i{width:8px;height:8px;border-radius:50%}
+.sum .g i{background:var(--ok)}.sum .y i{background:var(--warn)}.sum .r i{background:var(--bad)}
+.rlist{list-style:none;margin:0;padding:0;font-size:14px}
+.rlist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.rlist li:first-child{border-top:0}
+.rlist i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.rlist li.y i{background:var(--warn)}.rlist li.r i{background:var(--bad)}
+.rlist em{margin-left:auto;font-style:normal;color:var(--mute);text-align:right}
+.rlist li.y em{color:#a87f00}.rlist li.r em{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--soft);border-radius:12px;padding:12px;font-size:13px;color:var(--mute)}
+.kpis b{display:block;font-size:24px;color:var(--ink);letter-spacing:-.02em}
+.bars{display:grid;gap:8px;font-size:14px}
+.bars div{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:10px;align-items:center}
+.bars i{height:8px;border-radius:9px;background:var(--ok)}
+.bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-size:14px}
+.chips span.add{border-style:dashed;color:var(--blue)}
+
+/* =========================================================
+   8. ROLES, PRICING, CUSTOMERS, ABOUT, CTA, FOOTER
+   ========================================================= */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;counter-reset:none}
+.steps li{position:relative}
+.steps .rail{display:flex;align-items:center;gap:12px;margin-bottom:22px;position:relative;height:56px}
+.steps .num{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:22px;flex:none;box-shadow:0 0 0 6px #fff,0 0 0 7px var(--line)}
+.steps .lbl{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);flex:none}
+.steps .line{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--blue) 0 8px,transparent 8px 14px);position:relative;opacity:.55;margin-right:10px}
+.steps .line::after{content:"";position:absolute;right:-2px;top:50%;width:10px;height:10px;border-top:2px solid var(--blue);border-right:2px solid var(--blue);transform:translateY(-50%) rotate(45deg)}
+.steps h3{font-size:20px;line-height:1.3;margin:0 0 8px}
+.steps p{margin:0;max-width:34ch}
+.q-stand{position:absolute;right:20px;bottom:24px;height:200px;width:auto;pointer-events:none}
+@media(max-width:880px){
+ .steps{grid-template-columns:minmax(0,1fr);gap:0}
+ .steps li{padding:0 0 34px 76px}
+ .steps li:not(:last-child)::before{content:"";position:absolute;left:27px;top:64px;bottom:6px;width:2px;background:repeating-linear-gradient(180deg,var(--blue) 0 8px,transparent 8px 14px);opacity:.55}
+ .steps .rail{position:static;height:auto;margin-bottom:6px}
+ .steps .num{position:absolute;left:0;top:0}
+ .steps .line{display:none}
+ .steps .has-q{padding-top:0}
+ .steps .has-q{padding-right:96px;min-height:130px}
+ .q-stand{right:0;top:-6px;bottom:auto;height:120px}
+}
+.addon{display:block;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;line-height:1.5;color:var(--mute);text-decoration:none}
+.addon span{display:inline-block;margin-right:8px;padding:2px 9px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--blue);font-weight:600;font-size:12px}
+.addon b{color:var(--blue);font-weight:600;white-space:nowrap}
+.addon:hover b{text-decoration:underline}
+.role .who{font-size:14px;font-weight:600;color:var(--blue);display:block;margin:14px 0 6px}
+.role h3{font-size:20px;line-height:1.3;margin:0}
+.role ul,.plan ul{margin:0;padding:0 0 0 20px;color:var(--mute);display:grid;gap:6px}
+.plan.hl{border:2px solid var(--blue);box-shadow:0 24px 48px -30px #2f6fed80}
+.plan .price{display:flex;align-items:baseline;gap:6px;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.plan .btn{margin-top:8px}
+.logos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.logos span{height:84px;border:1px dashed #c9d5e6;border-radius:14px;display:grid;place-items:center;color:#8794aa;font-size:14px;text-align:center;padding:8px}
+@media(max-width:760px){.logos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px 64px;align-items:center}
+.about .pic{background:linear-gradient(180deg,#eef4fd,#fff);border-radius:24px;display:grid;place-items:center;padding:24px}
+.about .pic img{max-height:460px;width:auto}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.facts div{border-top:2px solid var(--blue);padding-top:10px}
+@media(max-width:880px){.about{grid-template-columns:minmax(0,1fr)}}
+.cta-box{background:var(--navy);color:#fff;border-radius:28px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);overflow:hidden;align-items:center}
+.cta-box h2{color:#fff}
+.cta-box .tx{padding:clamp(28px,5vw,64px);display:grid;gap:20px;justify-items:start}
+.cta-box p{color:#c3cde0}
+.cta-box .btn.main{background:#fff;color:var(--navy)}
+.cta-box img{width:100%;height:100%;object-fit:cover;max-height:420px}
+@media(max-width:760px){.cta-box{grid-template-columns:minmax(0,1fr)}}
+footer{padding:48px var(--side) 36px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.ft{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:28px}
+.ft h4{margin:0 0 10px;color:var(--ink);font-size:14px}
+.ft a{display:block;text-decoration:none;padding:3px 0}
+.ft a:hover{color:var(--ink)}
+.ft a.logo{display:inline-flex;align-items:center;gap:10px;padding:0;color:var(--navy);font-size:26px}.ft a.logo .qmark{width:1.35em;height:1.35em}
+@media(max-width:760px){.ft{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* =========================================================
+   9. START A PILOT dialog
+   ========================================================= */
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 32px));box-shadow:0 40px 80px -30px #14213d80}
+dialog::backdrop{background:#14213d66;backdrop-filter:blur(3px)}
+.dlg{padding:30px;display:grid;gap:14px}
+.dlg h2{font-size:28px}
+.x{position:absolute;right:14px;top:14px;width:44px;height:44px;border:0;background:var(--soft);border-radius:50%;font-size:22px;cursor:pointer}
+.r2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.r2{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+input,select,textarea{font:16px var(--font);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 13px;min-height:48px;width:100%;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.ok{display:none;background:var(--blue-bg);border-radius:10px;padding:12px 14px;font-size:15px}
+.pil-l{list-style:none;padding:0;margin:4px 0 6px;display:grid;gap:6px}.pil-l li{font-size:15px;color:var(--navy);font-weight:600}.pil-l li::before{content:'✓';color:var(--ok);margin-right:8px;font-weight:800}
+.req{color:#e5484d;font-style:normal;font-weight:700}
+footer{background:var(--navy);color:#b9c3d6;border-top:0}footer .ft h4{color:#fff}footer .ft a{color:#b9c3d6}footer .ft a:hover{color:#fff}footer .ft a.logo{color:#fff}footer .ft a.logo b{color:#6ea0ff}footer .qmark rect{fill:#fff}footer .qmark circle,footer .qmark path{stroke:var(--navy)}footer .ft p a{display:inline;padding:0;white-space:nowrap}footer .wrap:last-child{border-top:1px solid #ffffff1f;padding-top:20px}
+@media (min-width:1100px){html{zoom:.8}}
+</style>
+<style>
+/* cases page */
+.menu a[aria-current]{color:var(--blue)}
+.cases-hero{padding:clamp(56px,7vw,96px) var(--side) clamp(24px,3vw,40px)}
+.cases-hero .kick{display:inline-block;padding:5px 12px;border-radius:99px;background:var(--soft);color:var(--blue);font-weight:700;font-size:13px;margin-bottom:18px}
+.cases-hero h1{font-size:clamp(36px,5vw,60px);line-height:1.05;letter-spacing:-.03em;margin:0}
+.ch-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:end}
+.ch-grid .lead{margin:0 0 8px;max-width:520px}
+@media(max-width:820px){.ch-grid{grid-template-columns:minmax(0,1fr)}}
+.case-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.case-head .ct-tag{padding:5px 12px;border-radius:99px;background:#e7f6ef;color:#13865c;font-weight:700;font-size:13px}
+.case-head .meta{color:var(--mute);font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.facts div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:14px;color:var(--mute)}
+.facts b{display:block;font-size:26px;color:var(--ink);letter-spacing:-.02em;margin-bottom:2px}
+.facts .save b{color:#13865c}
+@media(max-width:700px){.facts{grid-template-columns:minmax(0,1fr)}}
+.slider-nav{display:flex;justify-content:flex-end;gap:10px;margin:-8px 0 16px}
+.sl-btn{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,opacity .2s}
+.sl-btn svg{width:20px;height:20px}.sl-btn:hover{background:var(--navy);color:#fff}.sl-btn:disabled{opacity:.35;pointer-events:none}
+.slider{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slider::-webkit-scrollbar{display:none}
+.slide{flex:0 0 calc((100% - 36px)/3);scroll-snap-align:start;display:flex;flex-direction:column}
+.slide .vs{margin-top:auto}
+.slide h3{font-size:20px;margin:10px 0 8px}.slide p{margin:0 0 14px}
+@media(max-width:1100px){.slide{flex-basis:calc((100% - 18px)/2)}}
+@media(max-width:700px){.slide{flex-basis:86%}.slider-nav{display:none}}
+.cta2{position:relative;background:var(--navy);color:#fff;border-radius:28px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;min-height:340px;margin-top:60px;max-width:1040px}
+.cta-btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn.ghost2{display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff55;color:#fff;text-decoration:none;background:transparent}
+.btn.ghost2 svg{width:18px;height:18px}
+.btn.ghost2:hover{background:#ffffff14}
+.cta2 .tx{padding:clamp(32px,5vw,64px);display:grid;gap:20px;justify-items:start;position:relative;z-index:1}
+.cta2 h2{color:#fff;font-size:clamp(30px,3.4vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0}
+.cta2 p{color:#c3cde0;margin:0;max-width:460px}
+.cta2 .btn.main{background:#fff;color:var(--navy)}
+.fig2{position:relative;align-self:stretch;display:flex;justify-content:center;align-items:flex-end}
+.fig2 .glow{position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#2f6fed66 0%,#2f6fed22 45%,transparent 70%);bottom:10px;left:50%;transform:translateX(-50%)}
+.fig2 img{position:relative;height:400px;width:auto;margin-top:-80px;display:block}
+@media(max-width:820px){.cta2{grid-template-columns:minmax(0,1fr);margin-top:20px}.fig2 img{height:300px;margin-top:0}.fig2 .glow{width:240px;height:240px}}
+.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:820px){.more{grid-template-columns:minmax(0,1fr)}}
+.more .card h3{font-size:20px;margin:10px 0 8px}
+.more .card .vs{margin-top:10px}
+</style>
+
+<style>
+/* floating Qimby helper */
+.qhelp{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-family:var(--font)}
+.qh-btn{position:relative;width:76px;height:150px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
+.qh-btn img{height:140px;width:auto;display:block;position:relative;transform-origin:50% 100%;animation:qhop 5.5s cubic-bezier(.3,0,.3,1) 2s infinite;filter:drop-shadow(0 6px 10px #14213d30)}
+.qh-shadow{position:absolute;bottom:-4px;left:50%;width:58px;height:10px;margin-left:-29px;border-radius:50%;background:#14213d;opacity:.18;filter:blur(2px);animation:qshadow 5.5s cubic-bezier(.3,0,.3,1) 2s infinite}
+.qhelp:hover .qh-btn img,.qhelp:hover .qh-shadow,.qhelp.open .qh-btn img,.qhelp.open .qh-shadow{animation-play-state:paused}
+@keyframes qhop{
+ 0%,64%{transform:translateY(0) scale(1,1)}
+ 68%{transform:translateY(0) scale(1.06,.9)}
+ 74%{transform:translateY(-30px) scale(.96,1.05)}
+ 79%{transform:translateY(-38px) scale(1,1)}
+ 85%{transform:translateY(0) scale(1.05,.92)}
+ 89%{transform:translateY(-6px) scale(.99,1.02)}
+ 93%,100%{transform:translateY(0) scale(1,1)}}
+@keyframes qshadow{
+ 0%,64%{transform:scale(1);opacity:.18}
+ 68%{transform:scale(1.1);opacity:.22}
+ 79%{transform:scale(.6);opacity:.08}
+ 85%{transform:scale(1.12);opacity:.22}
+ 89%{transform:scale(.92);opacity:.15}
+ 93%,100%{transform:scale(1);opacity:.18}}
+.qh-bubble{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:12px 34px 12px 16px;font-size:15px;font-weight:600;color:var(--ink);box-shadow:0 14px 30px -16px #14213d55;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none}
+.qh-bubble.on{opacity:1;transform:none;pointer-events:auto}
+#qh-say{display:inline-block;transition:opacity .35s}
+.qh-close{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;line-height:1;color:var(--mute);cursor:pointer}
+.qh-panel{width:290px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 60px -24px #14213d66;padding:14px;display:none;gap:8px}
+.qh-panel.on{display:grid}
+.qh-top{display:flex;gap:12px;align-items:center;padding:4px 4px 10px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.qh-top img{width:44px;height:44px;border-radius:50%;background:var(--soft);object-fit:cover}
+.qh-top b{display:block;font-size:16px}.qh-top span{color:var(--mute);font-size:14px}
+.qh-item{display:block;text-align:left;width:100%;padding:11px 14px;border-radius:12px;background:var(--soft);border:0;color:var(--navy);font:600 15px var(--font);text-decoration:none;cursor:pointer}
+.qh-item:hover{background:#dfe9fb}
+@media(max-width:520px){.qhelp{right:10px;bottom:12px}.qh-btn{width:60px;height:118px}.qh-btn img{height:108px}.qh-panel{width:min(290px,calc(100vw - 28px))}}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="wrap nav">
+    <a class="logo" href="index.html" aria-label="QIMBY home"><svg class="qmark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1d2840"/><circle cx="19.6" cy="19.2" r="8.6" fill="none" stroke="#fff" stroke-width="4.6"/><path d="M22.6 22.4l6.2 6.2" stroke="#fff" stroke-width="4.8" stroke-linecap="round"/></svg><span>QIMBY<b>.</b></span></a>
+    <ul class="menu" id="menu">
+      <li><button type="button" aria-expanded="false">Solutions <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="drop">
+          <a href="monitoring.html">Monitoring<span>24/7 temperature in every unit</span></a>
+          <a href="pm.html">Preventive Maintenance<span>Scheduled PM for AC and walk-ins</span></a>
+          <a href="service.html">Service &amp; Repair<span>Fast fixes when something fails</span></a>
+        </div></li>
+      <li><button type="button" aria-expanded="false">Technology <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="drop">
+          <a href="index.html#reports">Reports<span>Daily and weekly, to anyone you choose</span></a>
+          <a href="index.html#technology">Platform<span>All locations on one map</span></a>
+          <a href="index.html#how">Alerts<span>Early warnings before something breaks</span></a>
+        </div></li>
+      <li><a href="pricing.html">Pricing</a></li>
+      <li><a href="cases.html" aria-current="page">Cases</a></li>
+      <li><a href="index.html#who">Who it's for</a></li>
+      <li><a href="index.html#about">About</a></li>
+    </ul>
+    <!-- Login goes to the QIMBY platform -->
+    <a class="login" href="https://app.qimby.ai/">Login</a>
+    <button class="btn main" type="button" data-demo><span class="bi">Start a Pilot <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></button>
+    <button class="burger" id="burger" type="button" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+<section class="cases-hero">
+  <div class="wrap">
+    <div class="ch-grid">
+      <div><span class="kick">Cases</span>
+      <h1>Small alerts.<br>Big savings.</h1></div>
+      <p class="lead">Real situations from restaurant kitchens, and what changes when the warning comes early.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="case-head"><span class="ct-tag">Case 1</span><span class="meta">Walk-in cooler · Refrigerant leak</span></div>
+    <div class="case">
+      <div class="chart">
+        <h3>Walk-in cooler with a refrigerant leak: one week</h3>
+        <div class="fig"><svg id="drift" role="img" aria-label="Compressor load climbs from normal into overworking over a week and the compressor fails on day 7. QIMBY alerts on day 1."></svg></div>
+        <p class="note">Illustrative example.</p>
+      </div>
+      <div class="story">
+        <h3 class="big">One alert can save a $6,000 compressor.</h3>
+        <p class="muted">A cooler low on refrigerant still keeps food cold, so nobody notices. But the compressor has to run non-stop to do it, and after about a week it burns out.</p>
+        <div class="vs bad"><b>Without QIMBY</b><span>The leak goes unnoticed for a week. The compressor fails: about $6,000 for a new one and installation, plus the product in the cooler.</span></div>
+        <div class="vs good"><b>With QIMBY</b><span>Day 1: alert that the compressor is working harder than normal. A technician finds the leak, recharges the system, and the compressor is saved.</span></div>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div><b>Day 1</b>QIMBY alert, compressor working harder than normal</div>
+      <div><b>≈ $750</b>Leak repair and refrigerant recharge</div>
+      <div class="save"><b>≈ $5,250</b>Saved vs. a new compressor</div>
+    </div>
+    <p class="note" style="margin-top:12px">Illustrative example. Repair costs are estimates and vary by unit and region.</p>
+  </div>
+</section>
+
+<section class="band soft">
+  <div class="wrap">
+    <div class="sec-head"><h2>More examples.</h2><p class="lead">Placeholder cases. We will replace them with real customer stories.</p></div>
+    <div class="slider-nav"><button class="sl-btn" type="button" id="sl-prev" aria-label="Previous case"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg></button><button class="sl-btn" type="button" id="sl-next" aria-label="Next case"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <div class="slider" id="slider">
+        <article class="card slide"><div class="case-head"><span class="ct-tag">Case 2</span><span class="meta">Walk-in freezer · Night alert</span></div>
+          <h3>Freezer warming up at 2 AM.</h3><p class="muted">The freezer started losing temperature after closing, with nobody in the store. The general manager and the district manager got an alert. The manager came in, moved the product to a second unit, and a technician came in the morning.</p>
+          <div class="vs good"><b>Result</b><span>≈ $4,000 of product saved, no waste on opening.</span></div></article>
+        <article class="card slide"><div class="case-head"><span class="ct-tag">Case 3</span><span class="meta">Health inspection · Temperature logs</span></div>
+          <h3>Inspector asks for temperature logs.</h3><p class="muted">No paper logs to dig out. The general manager opened the QIMBY app and showed 90 days of temperatures for every cooler and freezer.</p>
+          <div class="vs good"><b>Result</b><span>Inspection passed with no notes on temperature control.</span></div></article>
+        <article class="card slide"><div class="case-head"><span class="ct-tag">Case 4</span><span class="meta">Kitchen AC · Failed capacitor</span></div>
+          <h3>Kitchen at 95°F, staff can't work.</h3><p class="muted">The kitchen AC kept running but stopped cooling, and QIMBY alerted within minutes. The restaurant's own technician was booked all day and couldn't take the emergency call. A QIMBY technician arrived within 60 minutes and replaced the $180 capacitor.</p>
+          <div class="vs good"><b>Result</b><span>≈ $180 repair instead of a burned-out unit.</span></div></article>
+        <article class="card slide"><div class="case-head"><span class="ct-tag">Case 5</span><span class="meta">Walk-in cooler · Worn door gasket</span></div>
+          <h3>Cooler running 40% harder than normal.</h3><p class="muted">Food stayed cold, but the compressor barely stopped. The weekly report showed the trend. A worn door gasket was letting warm air in and was replaced in 20 minutes.</p>
+          <div class="vs good"><b>Result</b><span>≈ $343 a month saved on electricity.</span></div></article>
+        <article class="card slide"><div class="case-head"><span class="ct-tag">Case 6</span><span class="meta">Dining room AC · Summer</span></div>
+          <h3>AC losing the fight before lunch rush.</h3><p class="muted">QIMBY saw the dining room temperature start to rise and the AC unit fail. The alert warned that the room would hit 95°F within 3 hours. The general manager called a technician, who fixed the AC before it got there.</p>
+          <div class="vs good"><b>Result</b><span>The room never reached 95°F, and the restaurant didn't lose a single guest.</span></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="wrap cta2">
+    <div class="tx">
+      <h2>Want results like these?</h2>
+      <p>Leave a request and we will email you a detailed presentation: how QIMBY works, pricing and more cases.</p>
+      <button class="btn main" type="button" id="pres-open"><span class="bi">Request the presentation <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></button>
+    </div>
+    <div class="fig2"><span class="glow"></span><img src="img/qimby-full.png" alt="Qimby mascot"></div>
+  </div>
+</section>
+</main>
+
+<!-- =========================================================
+     FOOTER: contacts are PLACEHOLDERS
+     ========================================================= -->
+<footer>
+  <div class="wrap ft">
+    <div><a class="logo" href="index.html#top"><svg class="qmark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1d2840"/><circle cx="19.6" cy="19.2" r="8.6" fill="none" stroke="#fff" stroke-width="4.6"/><path d="M22.6 22.4l6.2 6.2" stroke="#fff" stroke-width="4.8" stroke-linecap="round"/></svg><span>QIMBY<b>.</b></span></a><p style="margin-top:12px">Healthy equipment. Healthy business.</p><p style="margin-top:10px"><a href="mailto:info@qimby.ai">info@qimby.ai</a> · <a href="tel:+19497053775">(949) 705-3775</a></p></div>
+    <div><h4>Solutions</h4><a href="monitoring.html">Monitoring</a><a href="pm.html">Preventive Maintenance</a><a href="service.html">Service &amp; Repair</a></div>
+    <div><h4>Technology</h4><a href="index.html#reports">Reports</a><a href="index.html#technology">Platform</a><a href="index.html#how">Alerts</a></div>
+    <div><h4>Company</h4><a href="pricing.html">Pricing</a><a href="cases.html">Cases</a><a href="index.html#who">Who it's for</a><a href="index.html#about">About</a><a href="https://app.qimby.ai/">Login</a></div>
+  </div>
+  <div class="wrap" style="margin-top:28px">© 2026 Level Service Inc.</div>
+</footer>
+
+<!-- Start a Pilot form (opens from every Start a Pilot / quote button) -->
+<!-- Presentation request form (cases page) -->
+<dialog id="pres">
+  <form class="dlg" id="pres-form" method="dialog">
+    <button class="x" type="button" id="pres-x" aria-label="Close">×</button>
+    <h2>Get the presentation</h2>
+    <p class="muted">We'll email you the detailed QIMBY presentation.</p>
+    <div class="r2"><label for="p-name">Name<input id="p-name" autocomplete="name" required></label><label for="p-co">Company<input id="p-co" autocomplete="organization"></label></div>
+    <div class="r2"><label for="p-mail">Email<input id="p-mail" type="email" autocomplete="email" required></label><label for="p-locs">Locations<input id="p-locs" inputmode="numeric" placeholder="e.g. 12"></label></div>
+    <button class="btn main" type="submit"><span class="bi">Send me the presentation</span></button>
+    <p class="ok" id="pres-ok">Thank you! This is a mockup, so nothing was sent. On the live site the presentation goes to your email.</p>
+  </form>
+</dialog>
+
+<dialog id="demo">
+  <form class="dlg" id="demo-form" method="dialog">
+    <button class="x" type="button" id="demo-x" aria-label="Close">×</button>
+    <h2>Start a Pilot</h2>
+    <p class="muted">Try QIMBY on 1–3 of your restaurants before rolling it out. We'll get back within one business day.</p>
+    <ul class="pil-l"><li>Sensors installed in one visit</li><li>Full PM with photo report for every unit</li><li>Live alerts plus daily and weekly health reports</li></ul>
+    <div class="r2"><label for="d-name"><span>Name <i class="req">*</i></span><input id="d-name" autocomplete="name" required></label><label for="d-co">Company<input id="d-co" autocomplete="organization"></label></div>
+    <div class="r2"><label for="d-mail"><span>Email <i class="req">*</i></span><input id="d-mail" type="email" autocomplete="email" required></label><label for="d-phone">Phone<input id="d-phone" type="tel" autocomplete="tel"></label></div>
+    <div class="r2"><label for="d-role">Your role<select id="d-role"><option>CEO / Owner</option><option>District Manager</option><option>General Manager</option><option>Facilities</option><option>Other</option></select></label><label for="d-state"><span>State <i class="req">*</i></span><input id="d-state" placeholder="e.g. CA" required></label></div>
+    <label for="d-msg">Message<textarea id="d-msg" placeholder="Walk-ins, AC units, anything we should know"></textarea></label>
+    <button class="btn main" type="submit"><span class="bi">Request a pilot</span></button>
+    <p class="ok" id="demo-ok">Thank you! This is a mockup, so nothing was sent. On the live site this goes to the QIMBY team.</p>
+  </form>
+</dialog>
+
+<!-- =========================================================
+     FLOATING QIMBY HELPER (bottom right, on every page)
+     Menu links: edit the <a> items below
+     ========================================================= -->
+<div class="qhelp" id="qhelp">
+  <div class="qh-bubble" id="qh-bubble"><button type="button" class="qh-close" id="qh-bx" aria-label="Hide">×</button><span id="qh-say">Got questions? Ask me!</span></div>
+  <div class="qh-panel" id="qh-panel" role="dialog" aria-label="QIMBY help">
+    <div class="qh-top"><img src="img/qimby-head.png" alt=""><div><b>Hi, I'm Qimby</b><span>How can we help?</span></div></div>
+    <button type="button" class="qh-item" data-demo>Start a pilot (1–3 restaurants)</button>
+    <a class="qh-item" href="cases.html#contact">Get the presentation by email</a>
+    <a class="qh-item" href="cases.html">See real cases</a>
+    <a class="qh-item" href="tel:+19497053775">Call us: (949) 705-3775</a>
+    <a class="qh-item" href="https://app.qimby.ai/">Log in to the platform</a>
+  </div>
+  <button type="button" class="qh-btn" id="qh-btn" aria-label="Open QIMBY help" aria-expanded="false"><span class="qh-shadow"></span><img src="img/qimby-full.png" alt=""></button>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* =========================================================
+   WEEK DRIFT CHART
+   ========================================================= */
+const ds=$('drift');
+const drift=()=>{
+  const W=ds.clientWidth,H=ds.clientHeight;if(!W||!H)return;
+  const sm=W<520,days=7,m={l:sm?42:48,r:sm?10:16,t:30,b:30};
+  const ph=H-m.t-m.b;
+  const x=d=>m.l+d/days*(W-m.l-m.r);
+  const y=v=>m.t+(110-v)/80*ph;                    // compressor load 30-110 %
+  const N=84,load=[];
+  for(let k=0;k<=N;k++){const d=k/N*days;load.push([d,Math.min(100,48+d*10.5+d*d*.6)]);}
+  const aD=1,fD=6.75,aL=load[12][1];
+  const pts=load.filter(p=>p[0]<=fD);
+  const path='M'+pts.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' L');
+  const pill=(px,py,txt,bg,anchor)=>{const w=txt.length*(sm?6.6:7.6)+20,h=26,xx=anchor==='end'?px-w:px;
+    return `<rect x="${xx}" y="${py-h/2}" width="${w}" height="${h}" rx="13" fill="${bg}"/><text x="${xx+w/2}" y="${py+5}" text-anchor="middle" style="fill:#fff;font-weight:600;stroke:none">${txt}</text>`};
+  ds.innerHTML=`
+  <text x="${m.l}" y="${m.t-12}" style="fill:#14213d;font-weight:700">How hard the compressor works</text>
+  <rect x="${m.l}" y="${y(60)}" width="${W-m.l-m.r}" height="${y(30)-y(60)}" fill="#e8f7f0"/>
+  <rect x="${m.l}" y="${y(110)}" width="${W-m.l-m.r}" height="${y(60)-y(110)}" fill="#fff6dc"/>
+  <text x="${W-m.r-10}" y="${y(30)-10}" text-anchor="end" style="fill:#13865c;font-weight:600">Normal</text>
+  <text x="${W-m.r-10}" y="${y(60)-10}" text-anchor="end" style="fill:#a77d00;font-weight:600">Overworking</text>
+  ${[50,75,100].map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#14213d14"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}%</text>`).join('')}
+  ${[1,2,3,4,5,6,7].map(d=>(sm&&d%2==0)?'':`<text x="${x(d-.5)}" y="${H-8}" text-anchor="middle">Day ${d}</text>`).join('')}
+  <path d="${path}" fill="none" stroke="#2f6fed" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="${x(aD)}" x2="${x(aD)}" y1="${m.t}" y2="${H-m.b}" stroke="#13865c" stroke-dasharray="4 4"/>
+  <circle cx="${x(aD)}" cy="${y(aL)}" r="8" fill="#22b07d" stroke="#fff" stroke-width="3"/>
+  ${pill(x(aD)+14,y(aL)-30,'QIMBY alert','#22b07d')}
+  <line x1="${x(fD)}" x2="${x(fD)}" y1="${m.t}" y2="${H-m.b}" stroke="#e5383b" stroke-dasharray="4 4"/>
+  <circle cx="${x(fD)}" cy="${y(100)}" r="8" fill="#e5383b" stroke="#fff" stroke-width="3"/>
+  ${pill(x(fD)-14,y(100)+34,sm?'Fails ≈ $6,000':'Compressor fails ≈ $6,000','#e5383b','end')}`;
+};
+const ro=new ResizeObserver(drift);ro.observe(ds);
+
+
+/* presentation request dialog */
+const pd=$('pres');
+$('pres-open').addEventListener('click',()=>{$('pres-ok').style.display='none';pd.showModal()});
+$('pres-x').addEventListener('click',()=>pd.close());
+pd.addEventListener('click',e=>{if(e.target===pd)pd.close()});
+$('pres-form').addEventListener('submit',e=>{e.preventDefault();$('pres-ok').style.display='block'});
+
+/* cases slider */
+const sl=$('slider'),pv=$('sl-prev'),nx=$('sl-next');
+const step=()=>sl.querySelector('.slide').offsetWidth+18;
+pv.addEventListener('click',()=>sl.scrollBy({left:-step()}));
+nx.addEventListener('click',()=>sl.scrollBy({left:step()}));
+const upd=()=>{pv.disabled=sl.scrollLeft<4;nx.disabled=sl.scrollLeft+sl.clientWidth>=sl.scrollWidth-4};
+sl.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
+
+
+/* =========================================================
+   UI: dropdowns, mobile menu, sticky header, reveal, dialog
+   ========================================================= */
+document.querySelectorAll('.menu>li>button').forEach(b=>b.addEventListener('click',()=>{
+  const li=b.parentElement,o=!li.classList.contains('open');
+  document.querySelectorAll('.menu>li').forEach(x=>x.classList.remove('open'));
+  li.classList.toggle('open',o);b.setAttribute('aria-expanded',o);
+}));
+const hdr=$('hdr');
+$('burger').addEventListener('click',()=>hdr.classList.toggle('mob'));
+document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>{hdr.classList.remove('mob');document.querySelectorAll('.menu>li').forEach(x=>x.classList.remove('open'))}));
+addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const dlg=$('demo');
+document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',()=>{$('demo-ok').style.display='none';dlg.showModal()}));
+$('demo-x').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('demo-form').addEventListener('submit',e=>{e.preventDefault();$('demo-ok').style.display='block'});
+
+/* floating Qimby helper */
+const qb=$('qh-btn'),qp=$('qh-panel'),qbub=$('qh-bubble');
+setTimeout(()=>{if(!qp.classList.contains('on'))qbub.classList.add('on')},3000);
+/* bubble phrases: edit this list */
+const QSAY=["Got questions? Ask me!","Hi! I'm Qimby. Need help?","Try QIMBY on 1–3 restaurants?","Curious how much you could save?"];
+let qi=0;const qsay=$('qh-say');
+setInterval(()=>{if(!qbub.classList.contains('on'))return;qsay.style.opacity=0;setTimeout(()=>{qi=(qi+1)%QSAY.length;qsay.textContent=QSAY[qi];qsay.style.opacity=1},350)},7000);
+$('qh-bx').addEventListener('click',e=>{e.stopPropagation();qbub.classList.remove('on')});
+const qtoggle=()=>{const o=!qp.classList.contains('on');qp.classList.toggle('on',o);$('qhelp').classList.toggle('open',o);qb.setAttribute('aria-expanded',o);qbub.classList.remove('on')};
+qb.addEventListener('click',qtoggle);qbub.addEventListener('click',qtoggle);
+const qclose=()=>{qp.classList.remove('on');$('qhelp').classList.remove('open')};
+qp.querySelectorAll('.qh-item').forEach(i=>i.addEventListener('click',qclose));
+document.addEventListener('click',e=>{if(!$('qhelp').contains(e.target))qclose()});
+}
+</script>
+</body>
+</html>
