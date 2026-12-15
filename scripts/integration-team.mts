@@ -383,7 +383,12 @@ let wsr = wr.ok ? await weatherSeries(prisma, laLoc.id, wr.window, LA) : [];
 check("двое суток → погода по часам, как записана", wsr.length >= 47 && wsr.length <= 49 && wsr.every((pt) => pt.tempF >= 50 && pt.tempF < 70), `${wsr.length}`);
 wr = resolveWindow({ from: "2026-01-01T08:00:00Z", to: new Date().toISOString() });
 wsr = wr.ok ? await weatherSeries(prisma, laLoc.id, wr.window, LA) : [];
-check("длинное окно → погода в тех же корзинах, что показания (местная полночь/полдень)", wsr.length >= 4 && wsr.length <= 6 && wsr.every((pt) => { const [h, m] = localHM(pt.t); return (h === 0 || h === 12) && m === 0; }), wsr.map((pt) => pt.t).join(","));
+// A year of window buckets by the day, so the count is the local days the two-day backfill
+// touches plus the one fixed sample above. Usually that is three days and four points, but a
+// run starting in the hour before local midnight lands the backfill on exactly two local days
+// and gives three. The upper bound is what matters here: it says the series was bucketed at
+// all rather than returned as forty-eight hourly rows.
+check("длинное окно → погода в тех же корзинах, что показания (местная полночь/полдень)", wsr.length >= 3 && wsr.length <= 6 && wsr.every((pt) => { const [h, m] = localHM(pt.t); return (h === 0 || h === 12) && m === 0; }), wsr.map((pt) => pt.t).join(","));
 const firstStamp = await prisma.weatherReading.findFirstOrThrow({ where: { locationId: laLoc.id }, orderBy: { measuredAt: "asc" } });
 check("ручная запись погоды — дубль по штампу молча", (await insertWeather(prisma, laLoc.id, [{ at: firstStamp.measuredAt.getTime(), tempF: 1, code: null }])) === 0);
 
