@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>QIMBY website</title>
+<meta name="claude:search" content="Marketing website mockup for QIMBY, an equipment health system for restaurant chains: temperature sensors in walk-in coolers, freezers, kitchens and dining rooms, early alerts, preventive maintenance and daily or weekly reports. Light, minimal page with soft blue accents, an animated hero with a restaurant illustration and mascot characters, a platform dashboard mockup, role sections, pricing and a pilot request form. Similar to a SaaS or IoT landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   calm, minimal, trustworthy; soft blue accents, wide side margins (per approved hero TZ)
+   IDEA    an equipment health report: every unit green, one caught early
+   PICTURE the approved hero illustration with live HTML cards animating a cooler failure
+   COLOUR  near-white blue ground, navy ink and buttons, QIMBY blue, green/yellow/red status
+   TYPE    Inter, heavy headlines, regular body
+   LAYOUT  text left / illustration right on top, then calm full-width bands */
+
+/* =========================================================
+   1. BRAND COLOURS & FONT: change them here
+   ========================================================= */
+:root{
+  --bg:#f7faff;          /* page background */
+  --white:#ffffff;       /* cards */
+  --soft:#eef4fd;        /* soft blue bands */
+  --line:#e2e9f3;        /* thin lines */
+  --ink:#14213d;         /* headings & main text */
+  --mute:#5b6780;        /* secondary text */
+  --navy:#24344f;        /* main buttons */
+  --blue:#2f6fed;        /* QIMBY blue accent */
+  --blue-bg:#e6efff;     /* pale blue */
+  --ok:#22b07d;          /* normal */
+  --warn:#f2b705;        /* warning */
+  --bad:#e5383b;         /* critical */
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --side:max(16px,7vw);  /* side margins */
+  color-scheme:light;
+}
+
+/* =========================================================
+   2. BASE
+   ========================================================= */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1280px;margin:0 auto}
+.band{padding:clamp(64px,8vw,120px) var(--side)}
+h1,h2,h3{margin:0;color:var(--ink);letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(40px,5.2vw,68px);font-weight:800}
+h2{font-size:clamp(30px,3.6vw,46px);font-weight:800}
+h3{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+p{margin:0}
+.kicker{color:var(--blue);font-weight:600;font-size:15px;display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.kicker::after{content:"";width:56px;height:2px;background:linear-gradient(90deg,var(--blue),transparent)}
+.lead{font-size:clamp(17px,1.4vw,20px);color:var(--mute);max-width:34em}
+.muted{color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:10px;font:600 16px var(--font);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px #24344f80}
+.btn.main{background:var(--navy);color:#fff}
+.btn.main:hover{background:#1a2740}
+.btn.ghost{background:var(--white);border-color:var(--line);color:var(--ink)}
+.btn svg{width:16px;height:16px;flex:none}
+.btn{white-space:nowrap;flex-wrap:nowrap}
+.bi{display:flex;align-items:center;gap:10px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 64px;align-items:end;margin-bottom:clamp(36px,4vw,60px)}
+@media(max-width:880px){.sec-head{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:28px;display:grid;gap:12px;align-content:start;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -24px #14213d40}
+.ic{width:48px;height:48px;border-radius:12px;background:var(--blue-bg);color:var(--blue);display:grid;place-items:center}
+.ic svg{width:24px;height:24px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:880px){.g3{grid-template-columns:minmax(0,1fr)}}
+.soft{background:var(--soft)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/* =========================================================
+   3. HEADER & DROPDOWNS
+   ========================================================= */
+header{position:sticky;top:0;z-index:20;background:#ebf2fdf2;backdrop-filter:blur(12px);border-bottom:1px solid #dde7f6;padding:0 var(--side)} /* header band: slightly bluer than the page */
+header.scrolled{box-shadow:0 6px 20px -14px #14213d40}
+.nav{display:flex;align-items:center;gap:20px;min-height:88px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;font-size:32px;letter-spacing:-.035em;line-height:1}
+.logo .qmark{width:1.3em;height:1.3em;flex:none}
+.logo b{margin-left:1px}
+.logo b{color:var(--blue)}
+.menu{display:flex;gap:6px;margin:0 auto;list-style:none;padding:0}
+.menu>li{position:relative}
+.menu>li>a,.menu>li>button{display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:8px;font:500 16px var(--font);color:var(--ink);text-decoration:none;background:none;border:0;cursor:pointer}
+.menu>li>a:hover,.menu>li>button:hover{background:#ffffffb3}
+.menu svg{width:14px;height:14px;transition:transform .2s}
+.drop{position:absolute;top:calc(100% + 6px);left:0;min-width:250px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 40px -20px #14213d50;padding:8px;display:none}
+.drop a{display:grid;gap:2px;padding:10px 12px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px}
+.drop a span{font-weight:400;font-size:13px;color:var(--mute)}
+.drop a:hover{background:var(--soft)}
+.menu li:hover .drop,.menu li.open .drop,.menu li:focus-within .drop{display:block}
+.menu li.open svg{transform:rotate(180deg)}
+.login{text-decoration:none;font-weight:500;padding:10px 12px}
+.nav .btn{display:inline-flex;align-items:center;line-height:1;height:46px;min-height:46px;padding:0 20px;font-size:15px}
+.burger{display:none;margin-left:auto;width:46px;height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+@media(max-width:1060px){
+  .menu,.login{display:none}.nav>.btn{display:none}.burger{display:grid;place-items:center}
+  header.mob .menu{display:grid;position:absolute;left:0;right:0;top:88px;background:#fff;border-bottom:1px solid var(--line);padding:12px var(--side) 20px;gap:2px}
+  header.mob .drop{position:static;display:block;box-shadow:none;border:0;padding:0 0 6px 14px}
+}
+
+/* =========================================================
+   4. HERO (approved layout)
+   ========================================================= */
+.hero{padding:clamp(36px,5vw,72px) var(--side) 0}
+.hero h1{font-size:clamp(38px,3.9vw,58px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.hero h1 .ul{position:relative;white-space:nowrap}
+.hero h1 .ul::after{content:"";position:absolute;left:12%;right:0;bottom:-.18em;height:.11em;border-radius:9px;background:linear-gradient(90deg,var(--blue),#8fb2ff)}
+.hero .lead{margin:34px 0 40px}
+.cta{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:960px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Illustration with live overlay cards. All positions are % of the picture */
+.scene{position:relative;container-type:inline-size;aspect-ratio:948/550;transform:translateX(-7%)} /* shift picture left so restaurant + Qimby sit centred */
+.scene>img.base{width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 3%,#000 92%,transparent);mask-composite:intersect}
+.ov{position:absolute;background:#fff;border-radius:1.3cqw;box-shadow:0 .6cqw 2cqw -.6cqw #14213d30;display:flex;align-items:center;gap:1.3cqw;padding:0 1.6cqw;transition:box-shadow .5s,border-color .5s;border:.2cqw solid #fff}
+.ov .lbl{font-size:1.45cqw;font-weight:500;line-height:1.2;white-space:nowrap}
+.ov .val{font-size:2.9cqw;font-weight:800;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;transition:color .5s}
+.ov .tx{flex:1}
+.ov .ico{width:3.4cqw;height:3.4cqw;color:var(--blue);flex:none}
+.ov .st{width:2.6cqw;height:2.6cqw;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--ok);color:#fff;transition:background .5s}
+.ov .st svg{width:60%;height:60%}
+#c-dining{left:13.7%;top:34.7%;width:21.7%;height:12.4%}
+#c-kitchen{left:19.7%;top:67.8%;width:21.1%;height:12.4%}
+#c-freezer{left:48.1%;top:70.7%;width:23.4%;height:13.1%}
+#c-cooler{left:46.4%;top:44.7%;width:25.1%;height:15.6%}
+#c-cooler .val{font-size:3.3cqw}
+.scene[data-s=warn] #c-cooler{border-color:var(--warn);box-shadow:0 0 0 .5cqw #f2b70530,0 .6cqw 2cqw -.6cqw #14213d30}
+.scene[data-s=warn] #c-cooler .val{color:#b88a00}
+.scene[data-s=warn] #c-cooler .st{background:var(--warn)}
+.scene[data-s=crit] #c-cooler{border-color:var(--bad);box-shadow:0 0 0 .6cqw #e5383b33,0 0 2.4cqw #e5383b55}
+.scene[data-s=crit] #c-cooler .val{color:var(--bad)}
+.scene[data-s=crit] #c-cooler .st{background:var(--bad)}
+#c-cooler .st{width:3.6cqw;height:3.6cqw}
+#c-cooler .st svg{width:72%;height:72%}
+.scene[data-s=warn] #c-cooler .st,.scene[data-s=crit] #c-cooler .st{animation:blink 1s infinite}
+.scene[data-s=crit] #c-cooler .st{animation-duration:.6s}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 0 0 #e5383b80}50%{opacity:.25;transform:scale(1.12);box-shadow:0 0 0 1cqw #e5383b00}}
+#c-health{left:46.6%;top:0;width:35.6%;height:34.6%;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:.8cqw 1.8cqw;padding:1.4cqw 1.8cqw;align-items:center}
+#c-health .ttl{grid-column:1/-1;font-size:1.8cqw;font-weight:700;line-height:1.2}
+#c-health .sub{display:block;font-size:1.35cqw;font-weight:500;color:var(--mute);margin-top:.3cqw}
+#c-health .sub b{color:var(--blue)}
+.legend small{color:var(--mute);font-size:1.3cqw}
+.ring{width:10.6cqw;height:10.6cqw;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .pct{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:2.6cqw;font-weight:800;line-height:1}
+.ring .pct small{font-size:1.05cqw;font-weight:500;margin-top:.3cqw;line-height:1.15}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:1cqw;font-size:1.65cqw}
+.legend li{display:flex;align-items:center;gap:1cqw;white-space:nowrap}
+.legend i{width:1.3cqw;height:1.3cqw;border-radius:50%}
+/* Right Qimby swaps to the red pointing version on a critical alert */
+.twin{position:absolute;height:auto;transform-origin:50% 100%;transition:opacity .35s ease,transform .45s cubic-bezier(.3,1.6,.5,1)}
+.twin.alert{opacity:0;transform:scale(.92)}
+.scene[data-s=crit] .twin.calm{opacity:0;transform:scale(.96)}
+.scene[data-s=crit] .twin.alert{opacity:1;transform:none}
+.twinshadow{position:absolute;left:74.5%;top:92.4%;width:13.5%;height:3.4%;border-radius:50%;background:radial-gradient(closest-side,#32466e55,#32466e00)}
+#bubble{position:absolute;left:82.6%;top:32.5%;width:17.2%;background:#fff;border:.25cqw solid var(--bad);border-radius:2cqw;padding:1.1cqw 1cqw;text-align:center;font-size:1.6cqw;font-weight:600;line-height:1.25;box-shadow:0 0 2cqw #e5383b40;opacity:0;transform:translateY(1cqw) scale(.94);transition:opacity .5s,transform .5s}
+#bubble b{display:flex;justify-content:center;align-items:center;gap:.8cqw;color:var(--bad);font-size:2.1cqw;font-weight:800}
+#bubble b svg{width:2.3cqw;height:2.3cqw}
+#bubble::after{content:"";position:absolute;left:18%;bottom:-1.3cqw;width:2cqw;height:2cqw;background:#fff;border-right:.25cqw solid var(--bad);border-bottom:.25cqw solid var(--bad);transform:rotate(45deg) skew(8deg,8deg)}
+.scene[data-s=crit] #bubble{opacity:1;transform:none}
+.pulse{position:absolute;width:1.3cqw;height:1.3cqw;margin:-.65cqw;border-radius:50%;background:var(--blue);box-shadow:0 0 0 0 #2f6fed80;animation:ping 2.2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 1.6cqw #2f6fed00}100%{box-shadow:0 0 0 0 #2f6fed00}}
+
+/* Benefits strip */
+.strip{margin:clamp(24px,3vw,40px) 0 0;background:linear-gradient(90deg,#eef4fd,#f4f8ff);border-radius:20px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:26px 10px}
+.strip div{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 10px;white-space:nowrap;font-size:16px;border-left:1px solid var(--line);font-size:17px;line-height:1.35;transition:transform .2s}
+.strip div:first-child{border:0}
+.strip div:hover{transform:translateY(-2px)}
+.strip svg{width:38px;height:38px;color:var(--blue);flex:none;stroke-width:1.5}
+.strip b{display:block;font-weight:700}
+@media(max-width:1200px){.strip{display:flex;flex-wrap:wrap;justify-content:center;row-gap:16px}.strip div{flex:0 0 33.3%}.strip div:nth-child(4){border:0}}
+@media(max-width:960px){.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}.strip div{white-space:normal}.strip div{justify-content:flex-start;border:0}}
+@media(max-width:520px){.strip{grid-template-columns:minmax(0,1fr)}}
+
+/* =========================================================
+   5. HOW IT WORKS: early-warning chart
+   ========================================================= */
+#how .sec-head{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px 40px}
+#how .sec-head .lead{max-width:38em}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:300px;margin-top:22px;padding-top:44px;position:relative}
+.day{display:grid;grid-template-rows:auto 1fr auto auto;height:100%;text-align:center;gap:6px;position:relative}
+.day .pc{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.day .col{display:flex;align-items:flex-end;background:#f1f4f9;border-radius:10px;overflow:hidden}
+.day .col i{display:block;width:100%;border-radius:10px 10px 0 0}
+.day .col{position:relative}
+.day .col::after{content:"";position:absolute;left:0;right:0;bottom:50%;border-top:2px dashed #14213d99}
+.day .tp{font-size:13px;color:var(--mute);white-space:nowrap}
+.day .tp.hot{color:var(--bad);font-weight:600}
+.day .dn{font-size:13px;color:var(--mute)}
+.day .flag{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px}
+.day .flag.al{background:#e7f6ef;color:#13865c;left:0;transform:none}
+.day .flag.br{background:#fdecec;color:#c62a2e;left:auto;right:0;transform:none}
+.dlegend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:14px}
+.dlegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+@media(max-width:520px){.days{gap:5px}.day .pc{font-size:12px}.day .tp,.day .dn{font-size:11px}.day .flag{font-size:12px}}
+.fig.tall{min-height:400px}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:4px;color:var(--mute)}
+.ticks b{color:var(--ink);font-weight:600}
+.ticks li::before{content:"✓ ";color:var(--ok);font-weight:700}
+.acard p.muted{font-size:16px}
+.energy{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:grid;gap:14px}
+.energy h3{font-size:18px}
+.egrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.egrid div{display:grid;gap:4px;padding-left:14px;border-left:3px solid var(--ok)}
+.egrid b{font-size:15px}
+.egrid span{color:var(--mute);font-size:14px;line-height:1.45}
+@media(max-width:960px){.egrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.egrid{grid-template-columns:minmax(0,1fr)}}
+.alerts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1200px){.alerts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.acard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px 24px;display:grid;gap:10px;align-content:start}
+.msg{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:92px;align-content:start;gap:12px;align-items:start;background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:14px;line-height:1.35}
+.msg b{display:block;font-size:15px}
+.msg span{color:var(--mute)}
+.msg small{grid-column:2;color:var(--mute);font-size:13px;white-space:nowrap;margin-top:-6px}
+.msg .dot{width:10px;height:10px;border-radius:50%;margin-top:5px}
+.dot.r{background:var(--bad);box-shadow:0 0 0 4px #e5383b22}
+.dot.y{background:var(--warn);box-shadow:0 0 0 4px #f2b70533}
+.case{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:clamp(36px,4vw,56px);align-items:stretch}
+.story{display:grid;gap:14px;align-content:center}
+.story .big{font-size:clamp(24px,2.4vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.vs{border-radius:14px;padding:14px 16px;display:grid;gap:4px;font-size:15px}
+.vs b{font-size:15px}
+.vs.bad{background:#fdecec}.vs.bad b{color:#c62a2e}
+.vs.good{background:#e7f6ef}.vs.good b{color:#13865c}
+@media(max-width:960px){.alerts,.case{grid-template-columns:minmax(0,1fr)}}
+.how{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:stretch}
+@media(max-width:960px){.how{grid-template-columns:minmax(0,1fr)}}
+.more-link{color:var(--blue);font-weight:600;text-decoration:none;margin-top:4px}.more-link:hover{text-decoration:underline}
+#solutions .card{position:relative;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}#solutions .card:hover{transform:translateY(-4px);box-shadow:0 26px 48px -30px #14213d55;border-color:#c9d8f3}#solutions .card .more-link::after{content:"";position:absolute;inset:0;border-radius:inherit}#solutions .card:hover .more-link{text-decoration:underline}
+.case-teaser{display:flex;align-items:center;gap:18px;margin-top:clamp(28px,3vw,40px);padding:20px 24px;background:#fff;border:1px solid var(--line);border-radius:18px;text-decoration:none;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.case-teaser:hover{border-color:var(--blue);box-shadow:0 20px 40px -30px #14213d60}
+.case-teaser>div{display:grid;gap:4px;flex:1}.case-teaser b{font-size:18px}.case-teaser div span{color:var(--mute);font-size:15px}
+.ct-tag{padding:5px 12px;border-radius:99px;background:#e7f6ef;color:#13865c;font-weight:700;font-size:13px;flex:none}
+.ct-go{color:var(--blue);font-weight:600;white-space:nowrap}
+@media(max-width:620px){.case-teaser{flex-wrap:wrap}.ct-go{width:100%}}
+.chart{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.fig{position:relative;min-height:340px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px var(--font);fill:var(--mute);paint-order:stroke;stroke:#fff;stroke-width:4px}
+
+/* =========================================================
+   6. PLATFORM mockup (based on the real dashboard)
+   ========================================================= */
+.app{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 40px 80px -50px #14213d50;display:grid;grid-template-columns:260px minmax(0,1fr);overflow:hidden}
+.side{border-right:1px solid var(--line);padding:20px;position:relative}
+.app .side{display:flex;flex-direction:column;min-height:0}
+.app .locs{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+.app .locs li:first-child{border-top:0}
+.side h3{font-size:17px;margin-bottom:14px}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.counts div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mute)}
+.counts b{display:block;font-size:20px;color:var(--ink)}
+.locs{list-style:none;margin:0;padding:0}
+.locs li{display:flex;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);font-size:14px;line-height:1.3}
+.locs li.on{background:var(--soft);border-radius:8px}
+.locs small{display:block;color:var(--mute);font-size:13px}
+.sd{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.sd.bad{background:var(--bad);animation:redpulse 1.4s ease-in-out infinite}
+@keyframes redpulse{0%,100%{opacity:1;box-shadow:0 0 0 0 #e5383b90}50%{opacity:.3;box-shadow:0 0 0 6px #e5383b00}}
+@keyframes redbar{0%,100%{background:#fdecec;border-color:#f6c5c6}50%{background:#f9d2d3;border-color:#e5383b}}
+.main{padding:22px;display:grid;gap:14px;align-content:start}
+.nocall{display:flex;gap:16px;align-items:flex-start;margin-top:28px;padding:18px 20px;background:var(--soft);border:1px solid var(--line);border-radius:16px;max-width:560px}
+.nocall .ic{width:44px;height:44px;border-radius:12px;background:#fff;color:var(--blue);display:grid;place-items:center;flex:none}
+.nocall .ic svg{width:24px;height:24px}
+.nocall b{display:block;font-size:16px;margin-bottom:4px}
+.nocall span{color:var(--mute);font-size:15px;line-height:1.5}
+.alertbar{background:#fdecec;border:1px solid #f6c5c6;border-radius:12px;padding:12px 16px;font-size:14px;animation:redbar 1.4s ease-in-out infinite}
+.alertbar b{display:block}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs span{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:500}
+.tabs span:first-child{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th{font-weight:500;color:var(--mute);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-flex;align-items:center;gap:6px}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.tag.bad{color:var(--bad)}.tag.bad::before{background:var(--bad);animation:redpulse 1.4s ease-in-out infinite}
+@media(max-width:820px){.app .locs{flex:none;max-height:250px}.app{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--line)}}
+.tech{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:880px){.tech{grid-template-columns:minmax(0,1fr)}}
+
+/* =========================================================
+   7. REPORTS
+   ========================================================= */
+.rep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 64px;align-items:center}
+@media(max-width:960px){.rep{grid-template-columns:minmax(0,1fr)}}
+.mail{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 60px -40px #14213d50;overflow:hidden}
+.mail-h{padding:16px 22px;border-bottom:1px solid var(--line);font-size:14px;display:grid;gap:4px}
+.mail-h b{font-size:17px}
+.mail-b{padding:22px;display:grid;gap:16px}
+.dist{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px}
+.dist>div{display:grid;gap:2px}.dist b{font-size:20px}
+.hp{font-size:26px;font-weight:700;color:var(--ok);letter-spacing:-.02em;text-align:right;line-height:1}
+.hp small{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0;margin-top:4px}
+.sum{display:flex;gap:8px;flex-wrap:wrap}
+.sum span{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--soft)}
+.sum i{width:8px;height:8px;border-radius:50%}
+.sum .g i{background:var(--ok)}.sum .y i{background:var(--warn)}.sum .r i{background:var(--bad)}
+.rlist{list-style:none;margin:0;padding:0;font-size:14px}
+.rlist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.rlist li:first-child{border-top:0}
+.rlist i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.rlist li.y i{background:var(--warn)}.rlist li.r i{background:var(--bad)}
+.rlist em{margin-left:auto;font-style:normal;color:var(--mute);text-align:right}
+.rlist li.y em{color:#a87f00}.rlist li.r em{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--soft);border-radius:12px;padding:12px;font-size:13px;color:var(--mute)}
+.kpis b{display:block;font-size:24px;color:var(--ink);letter-spacing:-.02em}
+.bars{display:grid;gap:8px;font-size:14px}
+.bars div{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:10px;align-items:center}
+.bars i{height:8px;border-radius:9px;background:var(--ok)}
+.bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-size:14px}
+.chips span.add{border-style:dashed;color:var(--blue)}
+
+/* =========================================================
+   8. ROLES, PRICING, CUSTOMERS, ABOUT, CTA, FOOTER
+   ========================================================= */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;counter-reset:none}
+.steps li{position:relative}
+.steps .rail{display:flex;align-items:center;gap:12px;margin-bottom:22px;position:relative;height:56px}
+.steps .num{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:22px;flex:none;box-shadow:0 0 0 6px #fff,0 0 0 7px var(--line)}
+.steps .lbl{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);flex:none}
+.steps .line{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--blue) 0 8px,transparent 8px 14px);position:relative;opacity:.55;margin-right:10px}
+.steps .line::after{content:"";position:absolute;right:-2px;top:50%;width:10px;height:10px;border-top:2px solid var(--blue);border-right:2px solid var(--blue);transform:translateY(-50%) rotate(45deg)}
+.steps h3{font-size:20px;line-height:1.3;margin:0 0 8px}
+.steps p{margin:0;max-width:34ch}
+.q-stand{position:absolute;right:20px;bottom:24px;height:200px;width:auto;pointer-events:none}
+@media(max-width:880px){
+ .steps{grid-template-columns:minmax(0,1fr);gap:0}
+ .steps li{padding:0 0 34px 76px}
+ .steps li:not(:last-child)::before{content:"";position:absolute;left:27px;top:64px;bottom:6px;width:2px;background:repeating-linear-gradient(180deg,var(--blue) 0 8px,transparent 8px 14px);opacity:.55}
+ .steps .rail{position:static;height:auto;margin-bottom:6px}
+ .steps .num{position:absolute;left:0;top:0}
+ .steps .line{display:none}
+ .steps .has-q{padding-top:0}
+ .steps .has-q{padding-right:96px;min-height:130px}
+ .q-stand{right:0;top:-6px;bottom:auto;height:120px}
+}
+.addon{display:block;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;line-height:1.5;color:var(--mute);text-decoration:none}
+.addon span{display:inline-block;margin-right:8px;padding:2px 9px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--blue);font-weight:600;font-size:12px}
+.addon b{color:var(--blue);font-weight:600;white-space:nowrap}
+.addon:hover b{text-decoration:underline}
+.role .who{font-size:14px;font-weight:600;color:var(--blue);display:block;margin:14px 0 6px}
+.role h3{font-size:20px;line-height:1.3;margin:0}
+.role ul,.plan ul{margin:0;padding:0 0 0 20px;color:var(--mute);display:grid;gap:6px}
+.plan.hl{border:2px solid var(--blue);box-shadow:0 24px 48px -30px #2f6fed80}
+.plan .price{display:flex;align-items:baseline;gap:6px;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.plan .btn{margin-top:8px}
+.logos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.logos span{height:84px;border:1px dashed #c9d5e6;border-radius:14px;display:grid;place-items:center;color:#8794aa;font-size:14px;text-align:center;padding:8px}
+@media(max-width:760px){.logos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px 64px;align-items:center}
+.about .pic{position:relative;display:grid;place-items:center;padding:20px 0 10px}.about .pic::before{content:'';position:absolute;width:min(420px,90%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ffffff 0%,#dbe7fb 60%,#c9daf6 100%);top:50%;left:57%;transform:translate(-50%,-52%)}.about .pic::after{content:'';position:absolute;bottom:6px;left:50%;width:46%;height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#14213d33,transparent 70%)}.about .pic img{position:relative;z-index:1}
+.about .pic img{max-height:460px;width:auto}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.facts div{border-top:2px solid var(--blue);padding-top:10px}
+@media(max-width:880px){.about{grid-template-columns:minmax(0,1fr)}}
+.cta-box{background:var(--navy);color:#fff;border-radius:28px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);overflow:hidden;align-items:center}
+.cta-box h2{color:#fff}
+.cta-box .tx{padding:clamp(28px,5vw,64px);display:grid;gap:20px;justify-items:start}
+.cta-box p{color:#c3cde0}
+.cta-box .btn.main{background:#fff;color:var(--navy)}
+.cta-box img{width:100%;height:100%;object-fit:cover;max-height:420px}
+@media(max-width:760px){.cta-box{grid-template-columns:minmax(0,1fr)}}
+footer{padding:48px var(--side) 36px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.ft{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:28px}
+.ft h4{margin:0 0 10px;color:var(--ink);font-size:14px}
+.ft a{display:block;text-decoration:none;padding:3px 0}
+.ft a:hover{color:var(--ink)}
+.ft a.logo{display:inline-flex;align-items:center;gap:10px;padding:0;color:var(--navy);font-size:26px}.ft a.logo .qmark{width:1.35em;height:1.35em}
+@media(max-width:760px){.ft{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* =========================================================
+   9. START A PILOT dialog
+   ========================================================= */
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 32px));box-shadow:0 40px 80px -30px #14213d80}
+dialog::backdrop{background:#14213d66;backdrop-filter:blur(3px)}
+.dlg{padding:30px;display:grid;gap:14px}
+.dlg h2{font-size:28px}
+.x{position:absolute;right:14px;top:14px;width:44px;height:44px;border:0;background:var(--soft);border-radius:50%;font-size:22px;cursor:pointer}
+.r2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.r2{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+input,select,textarea{font:16px var(--font);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 13px;min-height:48px;width:100%;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.ok{display:none;background:var(--blue-bg);border-radius:10px;padding:12px 14px;font-size:15px}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media(max-width:980px){.who{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.who{grid-template-columns:minmax(0,1fr)}}
+.who-c{background:#fff;border:1px solid var(--line);border-radius:24px;padding:12px;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.who-c:hover{transform:translateY(-4px);box-shadow:0 30px 60px -40px #14213d55}
+.who-c svg{display:block;width:100%;height:auto}
+.who-t{padding:14px 10px 10px;position:relative}.who-t h3{margin:0 0 6px;font-size:21px}.who-t p{margin:0;color:var(--mute);font-size:16px;line-height:1.55}
+.who-f{display:inline-block;margin-bottom:8px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.ab-how{display:grid;gap:14px;margin-top:26px}.ab-how>div{display:flex;gap:14px;align-items:flex-start}
+.ab-how .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.ab-how b{display:block;font-size:20px}
+.ab-val{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}.ab-val span{flex:0 0 calc((100% - 20px)/3);box-sizing:border-box;text-align:center;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;color:var(--navy);font-size:15px}.ab-val span::before{content:'✓';color:var(--ok);margin-right:8px;font-weight:800}.ab-val span{padding:9px 10px;display:flex;align-items:center;justify-content:center}@media(max-width:700px){.ab-val span{flex-basis:calc((100% - 10px)/2);font-size:14px;white-space:normal}}.ab-how p{margin:2px 0 0;color:var(--mute);font-size:16.5px;line-height:1.5}
+.cta2{position:relative;background:var(--navy);color:#fff;border-radius:28px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;min-height:340px;margin-top:60px;max-width:1040px}
+.cta-btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn.ghost2{display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff55;color:#fff;text-decoration:none;background:transparent}
+.btn.ghost2 svg{width:18px;height:18px}
+.btn.ghost2:hover{background:#ffffff14}
+.cta2 .tx{padding:clamp(32px,5vw,64px);display:grid;gap:20px;justify-items:start;position:relative;z-index:1}
+.cta2 h2{color:#fff;font-size:clamp(30px,3.4vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0}
+.cta2 p{color:#c3cde0;margin:0;max-width:460px}
+.cta2 .btn.main{background:#fff;color:var(--navy)}
+.fig2{position:relative;align-self:stretch;display:flex;justify-content:center;align-items:flex-end}
+.fig2 .glow{position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#2f6fed66 0%,#2f6fed22 45%,transparent 70%);bottom:10px;left:50%;transform:translateX(-50%)}
+.fig2 img{position:relative;height:400px;width:auto;margin-top:-80px;display:block}
+@media(max-width:820px){.cta2{grid-template-columns:minmax(0,1fr);margin-top:20px}.fig2 img{height:300px;margin-top:0}.fig2 .glow{width:240px;height:240px}}
+.pil-l{list-style:none;padding:0;margin:4px 0 6px;display:grid;gap:6px}.pil-l li{font-size:15px;color:var(--navy);font-weight:600}.pil-l li::before{content:'✓';color:var(--ok);margin-right:8px;font-weight:800}
+.req{color:#e5484d;font-style:normal;font-weight:700}
+footer{background:var(--navy);color:#b9c3d6;border-top:0}footer .ft h4{color:#fff}footer .ft a{color:#b9c3d6}footer .ft a:hover{color:#fff}footer .ft a.logo{color:#fff}footer .ft a.logo b{color:#6ea0ff}footer .qmark rect{fill:#fff}footer .qmark circle,footer .qmark path{stroke:var(--navy)}footer .ft p a{display:inline;padding:0;white-space:nowrap}footer .wrap:last-child{border-top:1px solid #ffffff1f;padding-top:20px}
+.pl-sub{margin:-6px 0 4px;color:var(--mute);font-size:14px;font-weight:600}.plan{position:relative}.pl-pop{position:absolute;top:-13px;right:20px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:4px 12px}
+.pl-year{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3vw,34px);display:grid;gap:22px}
+.pl-yh h3{margin:0 0 6px;font-size:22px;color:var(--ink)}.pl-yh p{margin:0;color:var(--mute)}
+.pl-q{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
+.pl-q li{background:var(--soft);border-radius:16px;padding:18px;display:grid;gap:6px;align-content:start;border-top:4px solid #2f6fed55}
+.pl-q li.pm{border-top-color:var(--ok);background:#22b07d12}
+.pl-q small{font-weight:700;color:var(--blue);font-size:12px;letter-spacing:.06em;text-transform:uppercase}.pl-q li.pm small{color:var(--ok)}
+.pl-q b{color:var(--ink);font-size:16.5px}.pl-q span{color:var(--mute);font-size:14.5px;line-height:1.5}
+@media(max-width:900px){.pl-q{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.pl-q{grid-template-columns:minmax(0,1fr)}}
+.pl-more{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}.pl-more .note{margin:0}
+@media (min-width:1100px){html{zoom:.8}}
+</style>
+
+<style>
+/* floating Qimby helper */
+.qhelp{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-family:var(--font)}
+.qh-btn{position:relative;width:76px;height:150px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
+.qh-btn img{height:140px;width:auto;display:block;position:relative;transform-origin:50% 100%;animation:qhop 5.5s cubic-bezier(.3,0,.3,1) 2s infinite;filter:drop-shadow(0 6px 10px #14213d30)}
+.qh-shadow{position:absolute;bottom:-4px;left:50%;width:58px;height:10px;margin-left:-29px;border-radius:50%;background:#14213d;opacity:.18;filter:blur(2px);animation:qshadow 5.5s cubic-bezier(.3,0,.3,1) 2s infinite}
+.qhelp:hover .qh-btn img,.qhelp:hover .qh-shadow,.qhelp.open .qh-btn img,.qhelp.open .qh-shadow{animation-play-state:paused}
+@keyframes qhop{
+ 0%,64%{transform:translateY(0) scale(1,1)}
+ 68%{transform:translateY(0) scale(1.06,.9)}
+ 74%{transform:translateY(-30px) scale(.96,1.05)}
+ 79%{transform:translateY(-38px) scale(1,1)}
+ 85%{transform:translateY(0) scale(1.05,.92)}
+ 89%{transform:translateY(-6px) scale(.99,1.02)}
+ 93%,100%{transform:translateY(0) scale(1,1)}}
+@keyframes qshadow{
+ 0%,64%{transform:scale(1);opacity:.18}
+ 68%{transform:scale(1.1);opacity:.22}
+ 79%{transform:scale(.6);opacity:.08}
+ 85%{transform:scale(1.12);opacity:.22}
+ 89%{transform:scale(.92);opacity:.15}
+ 93%,100%{transform:scale(1);opacity:.18}}
+.qh-bubble{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:12px 34px 12px 16px;font-size:15px;font-weight:600;color:var(--ink);box-shadow:0 14px 30px -16px #14213d55;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none}
+.qh-bubble.on{opacity:1;transform:none;pointer-events:auto}
+#qh-say{display:inline-block;transition:opacity .35s}
+.qh-close{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;line-height:1;color:var(--mute);cursor:pointer}
+.qh-panel{width:290px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 60px -24px #14213d66;padding:14px;display:none;gap:8px}
+.qh-panel.on{display:grid}
+.qh-top{display:flex;gap:12px;align-items:center;padding:4px 4px 10px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.qh-top img{width:44px;height:44px;border-radius:50%;background:var(--soft);object-fit:cover}
+.qh-top b{display:block;font-size:16px}.qh-top span{color:var(--mute);font-size:14px}
+.qh-item{display:block;text-align:left;width:100%;padding:11px 14px;border-radius:12px;background:var(--soft);border:0;color:var(--navy);font:600 15px var(--font);text-decoration:none;cursor:pointer}
+.qh-item:hover{background:#dfe9fb}
+@media(max-width:520px){.qhelp{right:10px;bottom:12px}.qh-btn{width:60px;height:118px}.qh-btn img{height:108px}.qh-panel{width:min(290px,calc(100vw - 28px))}}
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     HEADER: logo, menu with dropdowns, Login, Start a Pilot
+     ========================================================= -->
+<header id="hdr">
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="QIMBY home"><svg class="qmark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1d2840"/><circle cx="19.6" cy="19.2" r="8.6" fill="none" stroke="#fff" stroke-width="4.6"/><path d="M22.6 22.4l6.2 6.2" stroke="#fff" stroke-width="4.8" stroke-linecap="round"/></svg><span>QIMBY<b>.</b></span></a>
+    <ul class="menu" id="menu">
+      <li><button type="button" aria-expanded="false">Solutions <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="drop">
+          <a href="monitoring.html">Monitoring<span>24/7 temperature in every unit</span></a>
+          <a href="pm.html">Preventive Maintenance<span>Scheduled PM for AC and walk-ins</span></a>
+          <a href="service.html">Service &amp; Repair<span>Fast fixes when something fails</span></a>
+        </div></li>
+      <li><button type="button" aria-expanded="false">Technology <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="drop">
+          <a href="#reports">Reports<span>Daily and weekly, to anyone you choose</span></a>
+          <a href="#technology">Platform<span>All locations on one map</span></a>
+          <a href="#how">Alerts<span>Early warnings before something breaks</span></a>
+        </div></li>
+      <li><a href="pricing.html">Pricing</a></li>
+      <li><a href="cases.html">Cases</a></li>
+      <li><a href="#who">Who it's for</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <!-- Login goes to the QIMBY platform -->
+    <a class="login" href="https://app.qimby.ai/">Login</a>
+    <button class="btn main" type="button" data-demo><span class="bi">Start a Pilot <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></button>
+    <button class="burger" id="burger" type="button" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- =========================================================
+     HERO: approved layout. Demo values change in the script (DEMO)
+     ========================================================= -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker">EQUIPMENT HEALTH SYSTEM</div>
+        <h1>Healthy equipment.<br><span class="ul">Healthy business.</span></h1>
+        <p class="lead">Real-time monitoring, early alerts, and preventive maintenance for your HVAC and refrigeration equipment.</p>
+        <div class="cta">
+          <button class="btn main" type="button" data-demo><span class="bi">Start a Pilot <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></button>
+          <a class="btn ghost" href="#how"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>See How It Works</a>
+        </div>
+      </div>
+
+      <div class="scene" id="scene" data-s="ok" aria-label="Demo: QIMBY watching a restaurant's dining room, kitchen, walk-in cooler and freezer">
+        <img class="base" src="img/hero.jpg" alt="Restaurant with QIMBY characters and temperature readings">
+        <!-- Right Qimby: blue (all good) / red and pointing (critical alert) -->
+        <span class="twinshadow"></span>
+        <img class="twin calm" src="img/qimby-ok.png" alt="" style="left:73.95%;top:49.45%;width:15.19%">
+        <img class="twin alert" src="img/qimby-alert.png" alt="" style="left:71.94%;top:54.36%;width:15.93%">
+        <span class="pulse" style="left:25.3%;top:54.9%"></span>
+        <span class="pulse" style="left:56.8%;top:40.4%;animation-delay:.7s"></span>
+        <span class="pulse" style="left:59.2%;top:65.1%;animation-delay:1.4s"></span>
+
+        <div class="ov" id="c-health">
+          <div class="ttl">Franchise Overview<span class="sub"><b>50</b> restaurants · all locations</span></div>
+          <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#e6f6ef"/><circle id="ringv" cx="50" cy="50" r="42" stroke="#2fc48a" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" style="transition:stroke-dashoffset 2s ease-out"/></svg><div class="pct"><span id="pct">0%</span><small>restaurants<br>healthy</small></div></div>
+          <ul class="legend">
+            <li><i style="background:var(--ok)"></i><span>Healthy <b id="n-ok">47</b> <small id="w-ok">restaurants</small></span></li>
+            <li><i style="background:var(--warn)"></i><span>Warning <b id="n-warn">3</b> <small id="w-warn">restaurants</small></span></li>
+            <li><i style="background:var(--bad)"></i><span>Critical <b id="n-crit">0</b> <small id="w-crit">restaurants</small></span></li>
+          </ul>
+        </div>
+
+        <div class="ov" id="c-dining"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 11h9M12 11v8M9.5 19h5M3 6.5V19M3 14.5h3.2V19M21 6.5V19M21 14.5h-3.2V19M10 8.2c0-1.3.9-2.2 2-2.2s2 .9 2 2.2"/></svg><div class="tx"><div class="lbl">Dining Room</div><div class="val" id="t-dining">72°F</div></div><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+        <div class="ov" id="c-kitchen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 21h10v-6a4 4 0 1 0-1.5-7.7A4 4 0 0 0 8.5 7.3 4 4 0 1 0 7 15z"/></svg><div class="tx"><div class="lbl">Kitchen</div><div class="val" id="t-kitchen">74°F</div></div><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+        <div class="ov" id="c-cooler"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(0 12 12)"><path d="M12 12V2.5M9.4 4.3L12 6.9l2.6-2.6"/></g><g transform="rotate(60 12 12)"><path d="M12 12V2.5M9.4 4.3L12 6.9l2.6-2.6"/></g><g transform="rotate(120 12 12)"><path d="M12 12V2.5M9.4 4.3L12 6.9l2.6-2.6"/></g><g transform="rotate(180 12 12)"><path d="M12 12V2.5M9.4 4.3L12 6.9l2.6-2.6"/></g><g transform="rotate(240 12 12)"><path d="M12 12V2.5M9.4 4.3L12 6.9l2.6-2.6"/></g><g transform="rotate(300 12 12)"><path d="M12 12V2.5M9.4 4.3L12 6.9l2.6-2.6"/></g><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><div class="tx"><div class="lbl">Walk-in Cooler</div><div class="val" id="t-cooler">37°F</div></div><span class="st" id="st-cooler"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+        <div class="ov" id="c-freezer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(0 12 12)"><path d="M12 12V2.5M9.4 4.3L12 6.9l2.6-2.6"/></g><g transform="rotate(60 12 12)"><path d="M12 12V2.5M9.4 4.3L12 6.9l2.6-2.6"/></g><g transform="rotate(120 12 12)"><path d="M12 12V2.5M9.4 4.3L12 6.9l2.6-2.6"/></g><g transform="rotate(180 12 12)"><path d="M12 12V2.5M9.4 4.3L12 6.9l2.6-2.6"/></g><g transform="rotate(240 12 12)"><path d="M12 12V2.5M9.4 4.3L12 6.9l2.6-2.6"/></g><g transform="rotate(300 12 12)"><path d="M12 12V2.5M9.4 4.3L12 6.9l2.6-2.6"/></g><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><div class="tx"><div class="lbl">Walk-in Freezer</div><div class="val" id="t-freezer">-4°F</div></div><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+
+        <div id="bubble" role="status"><b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 21h22zM11 9h2v6h-2zm0 8h2v2h-2z"/></svg>Attention!</b>Walk-in Cooler is too warm.</div>
+      </div>
+    </div>
+
+    <div class="strip reveal">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17h.01"/></svg><span><b>Prevent</b>Product Loss</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span><b>Lower</b>Energy &amp; Repair Costs</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Avoid</b>Costly Breakdowns</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg><span><b>Keep Equipment</b>Running</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l7.5 3v6c0 4.6-3.2 8.4-7.5 10-4.3-1.6-7.5-5.4-7.5-10v-6z"/><path d="M8.3 12.2l2.6 2.6 5-5.2" stroke-width="2.2"/></svg><span><b>Always Ready for</b>Health Inspections</span></div>
+    </div>
+    <p class="note" style="margin:12px 0 0">Demo data for illustration.</p>
+  </div>
+</section>
+
+<!-- =========================================================
+     SOLUTIONS: Monitoring / PM / Service & Repair
+     ========================================================= -->
+<section class="band" id="solutions">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Everything you need to keep equipment healthy.</h2>
+      <p class="lead">Real-time monitoring, early alerts and planned maintenance in one system, so small issues never turn into big repair bills.</p>
+    </div>
+    <div class="g3">
+      <div class="card" id="monitoring">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div>
+        <h3>Monitoring</h3>
+        <p class="muted">24/7 temperature in walk-in coolers and freezers, small fridges and freezers, kitchen and dining room. AC units tracked by room and duct temperature.</p>
+        <a class="more-link" href="monitoring.html">Learn more →</a>
+      </div>
+      <div class="card" id="pm">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></div>
+        <h3>Preventive Maintenance</h3>
+        <p class="muted">Scheduled PM for AC units and walk-in coolers and freezers: coils, filters, belts, capacitors and drains, with a report after every visit.</p>
+        <a class="more-link" href="pm.html">Learn more →</a>
+      </div>
+      <div class="card" id="service">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Service &amp; Repair</h3>
+        <p class="muted">We don't replace your HVAC technician, we work with them. QIMBY gives you an independent view of your equipment's condition. And if your tech can't get there fast, ours can.</p>
+        <a class="more-link" href="service.html">Learn more →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     HOW IT WORKS: we warn before it breaks
+     ========================================================= -->
+<section class="band soft" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>We warn you before it breaks.</h2>
+      <p class="lead">We monitor all your HVAC and refrigeration equipment in real time. When a unit starts acting up, you and your team get an alert.</p>
+    </div>
+
+    <!-- Three kinds of alerts -->
+    <div class="alerts">
+      <div class="acard">
+        <div class="msg"><span class="dot r"></span><div><b>Walk-in Cooler · 44°F</b><span>Above 41°F for 30 min.</span></div><small>2:14 AM</small></div>
+        <h3>Protect your food</h3>
+        <p class="muted">Move product before it spoils, not after.</p>
+      </div>
+      <div class="acard">
+        <div class="msg"><span class="dot y"></span><div><b>Dining Room · 81°F</b><span>AC is not keeping up.</span></div><small>1:05 PM</small></div>
+        <h3>Keep guests comfortable</h3>
+        <p class="muted">A hot dining room sends guests away.</p>
+      </div>
+      <div class="acard">
+        <div class="msg"><span class="dot y"></span><div><b>Walk-in Cooler</b><span>Compressor running 18 h.</span></div><small>9:40 AM</small></div>
+        <h3>Stop breakdowns early</h3>
+        <p class="muted">Catch warning signs while the fix is still small.</p>
+      </div>
+      <div class="acard">
+        <div class="msg"><span class="dot y"></span><div><b>Walk-in Freezer</b><span>Running 40% over normal.</span></div><small>3:22 PM</small></div>
+        <h3>Cut energy bills</h3>
+        <p class="muted">Healthy equipment runs less and costs less to power.</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:12px">Example alerts.</p>
+
+        <!-- Teaser: full story lives on cases.html -->
+    <a class="case-teaser" href="cases.html">
+      <span class="ct-tag">Case</span>
+      <div><b>One alert saved a $6,000 compressor.</b><span>A refrigerant leak, caught on day 1 instead of day 7.</span></div>
+      <span class="ct-go">Read the case →</span>
+    </a>
+  </div>
+</section>
+
+
+<!-- =========================================================
+     TECHNOLOGY: platform mockup (neutral demo data)
+     Rows are in the LOCS and UNITS arrays in the script
+     ========================================================= -->
+<section class="band" id="technology">
+  <div class="wrap">
+    <div class="sec-head" id="platform">
+      <h2>Every location. Every unit. One screen.</h2>
+      <p class="lead">The QIMBY platform shows all your locations on a map, sorted by alerts first. Open a location to see each AC unit, walk-in cooler and freezer.</p>
+    </div>
+    <div class="app" aria-label="QIMBY platform example">
+      <div class="side">
+        <h3>Locations <span class="muted" style="font-weight:500">(70)</span></h3>
+        <div class="counts"><div><b id="cnt-n">67</b>Normal</div><div><b id="cnt-a">3</b>Alerts</div><div><b>0</b>Offline</div></div>
+        <ul class="locs" id="locs"></ul>
+      </div>
+      <div class="main">
+        <div><h3 style="font-size:22px">Restaurant #104</h3><span class="muted" style="font-size:14px">Long Beach, CA · Outdoor 79°F, clear sky</span></div>
+        <div class="alertbar"><b>Temperature alert</b>2 units outside normal range</div>
+        <div class="tabs"><span>All equipment (6)</span><span>Walk-ins (2)</span><span>AC units (4)</span></div>
+        <div class="tbl"><table><thead><tr><th>Equipment</th><th>Status</th><th class="n">Room</th><th class="n">Duct</th><th class="n">ΔT</th><th class="n">Duration</th></tr></thead><tbody id="units"></tbody></table></div>
+        <p class="note">Demo data. Last reading 1 min ago.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     REPORTS: daily & weekly to anyone the client adds
+     ========================================================= -->
+<section class="band soft" id="reports">
+  <div class="wrap rep">
+    <div>
+      <h2>Daily and weekly reports, to everyone who needs them.</h2>
+      <p class="lead" style="margin:22px 0 26px">Add anyone you want: owner, district managers, general managers, your facilities team. Each gets a clear summary of equipment health for their restaurants, every day or every week.</p>
+      <div class="chips"><span>CEO</span><span>District Manager</span><span>General Manager</span><span>Facilities</span><span class="add">+ Add recipient</span></div>
+      <div class="nocall">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/><path d="M12 6v5.5"/><circle cx="12" cy="13.2" r="1.7"/></svg></div>
+        <div><b>No more calls to the store.</b><span>No need to ask a manager to check temperatures by hand. Open the QIMBY app and see them all right now.</span></div>
+      </div>
+    </div>
+    <div class="mail" aria-label="Example weekly report">
+      <div class="mail-h">
+        <span class="muted">QIMBY · Weekly report · Dec 1–7</span>
+        <div class="dist"><div><b>District 3</b><span class="muted">District Manager · 6 restaurants</span></div><span class="hp">94%<small>healthy</small></span></div>
+      </div>
+      <div class="mail-b">
+        <div class="sum"><span class="g"><i></i>4 Healthy</span><span class="y"><i></i>1 Warning</span><span class="r"><i></i>1 Critical</span></div>
+        <ul class="rlist" id="rlist"></ul>
+        <p class="muted" style="font-size:14px;margin:0">Next PM: Restaurant #212, walk-in cooler, Thursday 6 AM.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     HOW TO START: 3 steps
+     ========================================================= -->
+<section class="band" id="start">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Start protecting your equipment this week.</h2>
+      <p class="lead">Up and running in three steps.</p>
+    </div>
+    <ol class="steps">
+      <li><div class="rail"><span class="num">1</span><span class="lbl">Step 1</span><span class="line"></span></div><h3>We install the sensors.</h3><p class="muted">Quick setup, no shutdown.</p><a class="addon" href="#pricing"><span>Add-on</span>Full equipment check, maintenance and an independent report. <b>See PM plans →</b></a></li>
+      <li><div class="rail"><span class="num">2</span><span class="lbl">Step 2</span><span class="line"></span></div><h3>Open the QIMBY app.</h3><p class="muted">See every unit in real time. Get alerts plus daily and weekly reports.</p></li>
+      <li class="has-q"><div class="rail"><span class="num">3</span><span class="lbl">Step 3</span><img class="q-stand" src="img/qimby-stand.png" alt="Qimby mascot giving thumbs up"></div><h3>Enjoy healthy equipment.</h3><p class="muted">Get alerts before anything breaks, and your tech or ours fixes it fast. Plus lower energy bills.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- =========================================================
+     PRICING: plan names & prices are PLACEHOLDERS
+     ========================================================= -->
+<section class="band soft" id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Simple pricing per restaurant.</h2>
+      <p class="lead">One subscription per restaurant. Choose monitoring only, or add quarterly visits with PM and diagnostics.</p>
+    </div>
+    <div class="g3">
+      <div class="card plan"><h3>QIMBY 0</h3><p class="pl-sub">Monitoring</p><div class="price">$79<span class="note"> /restaurant/mo</span></div><ul><li>Wireless sensors on every unit</li><li>QIMBY platform</li><li>Alerts by text, email and call</li><li>Daily and weekly health reports</li></ul><a class="btn ghost" href="pricing.html"><span class="bi">Learn more</span></a></div>
+      <div class="card plan hl"><span class="pl-pop">Most popular</span><h3>QIMBY PRO</h3><p class="pl-sub">Monitoring + PM + diagnostics</p><div class="price">$249<span class="note"> /restaurant/mo</span></div><ul><li>Everything in QIMBY 0</li><li>4 on-site visits a year</li><li>Full restaurant PM, parts included</li><li>3 diagnostics with photo reports</li><li>Independent repair estimates</li><li>Repair history for every unit</li></ul><a class="btn main" href="pricing.html"><span class="bi">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a></div>
+      <div class="card plan"><h3>Enterprise</h3><p class="pl-sub">Multi-district chains</p><div class="price">Custom</div><ul><li>Volume pricing</li><li>Custom roles and reports</li><li>Dedicated account manager</li><li>Integrations on request</li></ul><button class="btn ghost" type="button" data-demo><span class="bi">Talk to us</span></button></div>
+    </div>
+    <div class="pl-year">
+      <div class="pl-yh"><h3>Your year with QIMBY PRO</h3><p>A technician visits every quarter. Every visit ends with a report in your QIMBY account.</p></div>
+      <ol class="pl-q">
+        <li><small>Quarter 1</small><b>Installation + diagnostics</b><span>Sensors installed, every unit checked, photo report.</span></li>
+        <li class="pm"><small>Quarter 2</small><b>Full restaurant PM</b><span>Coils washed, filters, belts and capacitors replaced. Parts included.</span></li>
+        <li><small>Quarter 3</small><b>Diagnostics</b><span>On-site check of every unit with a photo report.</span></li>
+        <li><small>Quarter 4</small><b>Diagnostics</b><span>On-site check of every unit with a photo report.</span></li>
+      </ol>
+    </div>
+    <div class="pl-more"><p class="note">One-time setup: $650 per restaurant. Sensors for life, battery replacement included.</p><a class="btn ghost" href="pricing.html">See full pricing →</a></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     WHO IT'S FOR
+     ========================================================= -->
+<section class="band" id="who">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Who it's for.</h2>
+      <p class="lead">Built for fast food chains first, and for any food business that keeps food cold and guests cool.</p>
+    </div>
+    <div class="who"><div class="who-c"><svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="22" fill="#dfe9fb"/><ellipse cx="120" cy="128" rx="80" ry="7" fill="#c9d8f2"/>
+<path d="M70 72a40 26 0 0 1 80 0z" fill="#e9823f"/><circle cx="92" cy="58" r="2" fill="#fff6dc"/><circle cx="110" cy="52" r="2" fill="#fff6dc"/><circle cx="128" cy="58" r="2" fill="#fff6dc"/>
+<rect x="66" y="72" width="88" height="7" rx="3.5" fill="#22b07d"/><rect x="68" y="79" width="84" height="10" rx="5" fill="#9a5b2e"/><rect x="66" y="89" width="88" height="6" rx="3" fill="#f2b705"/>
+<path d="M70 95h80a4 4 0 0 1-4 14H74a4 4 0 0 1-4-14z" fill="#e9823f"/>
+<path d="M162 70h36l-5 52h-26z" fill="#e5383b"/><rect x="166" y="52" width="5" height="22" rx="2" fill="#f2b705"/><rect x="174" y="48" width="5" height="26" rx="2" fill="#f2b705"/><rect x="182" y="54" width="5" height="20" rx="2" fill="#f2b705"/><rect x="190" y="50" width="5" height="24" rx="2" fill="#f2b705"/>
+<path d="M162 70h36l-1 10h-34z" fill="#c22c2f"/></svg><div class="who-t"><span class="who-f">Main focus</span><h3>Quick-service restaurants</h3><p>Burgers, chicken, tacos. Walk-ins, rooftop AC, ice machines and exhaust fans that run all day.</p></div></div><div class="who-c"><svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="22" fill="#dfe9fb"/><ellipse cx="120" cy="128" rx="80" ry="7" fill="#c9d8f2"/>
+<path d="M62 60h54l-6 62H68z" fill="#ffffff" stroke="#1d2b4a" stroke-width="3"/><rect x="58" y="50" width="62" height="12" rx="4" fill="#1d2b4a"/><rect x="68" y="80" width="42" height="18" rx="3" fill="#3b6fd8"/>
+<path d="M78 40c0-6 6-6 6-12M92 40c0-6 6-6 6-12" stroke="#9fb3d6" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="170" cy="98" r="30" fill="#e7b37a"/><circle cx="170" cy="98" r="30" fill="none"/><path d="M142 92a28 26 0 0 1 56 0c-4 8-10 4-14 8s-8 6-14 2-10 2-16-2-8-2-12-8z" fill="#f08fb0"/><circle cx="170" cy="98" r="9" fill="#dfe9fb"/>
+<rect x="156" y="80" width="6" height="2.5" rx="1.2" fill="#f2b705" transform="rotate(20 159 81)"/><rect x="178" y="82" width="6" height="2.5" rx="1.2" fill="#3b6fd8" transform="rotate(-25 181 83)"/><rect x="166" y="76" width="6" height="2.5" rx="1.2" fill="#ffffff"/></svg><div class="who-t"><h3>Coffee and donut shops</h3><p>Milk and cream in reach-ins, display cases and ice machines that never get a break.</p></div></div><div class="who-c"><svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="22" fill="#dfe9fb"/><ellipse cx="120" cy="128" rx="80" ry="7" fill="#c9d8f2"/>
+<path d="M60 44l120 18-62 62z" fill="#f2b705"/><path d="M60 44l120 18-6 10L64 54z" fill="#d99a2b"/><circle cx="100" cy="66" r="8" fill="#e5383b"/><circle cx="130" cy="78" r="7" fill="#e5383b"/><circle cx="112" cy="96" r="6" fill="#e5383b"/><circle cx="148" cy="70" r="3" fill="#22b07d"/><circle cx="90" cy="84" r="3" fill="#22b07d"/>
+<rect x="150" y="92" width="58" height="24" rx="12" fill="#e7b37a"/><rect x="154" y="100" width="50" height="5" fill="#22b07d"/><rect x="154" y="105" width="50" height="4" fill="#e5383b"/></svg><div class="who-t"><h3>Pizza and sandwich chains</h3><p>Prep tables and walk-ins full of fresh ingredients that spoil fast when the cold fails.</p></div></div><div class="who-c"><svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="22" fill="#dfe9fb"/><ellipse cx="120" cy="132" rx="86" ry="6" fill="#c9d8f2"/>
+<rect x="44" y="46" width="152" height="84" rx="8" fill="#ffffff" stroke="#1d2b4a" stroke-width="3"/><path d="M40 46h160l-8-18H48z" fill="#3b6fd8"/><path d="M40 46h20v6a10 10 0 0 1-20 0zM80 46h20v6a10 10 0 0 1-20 0zM120 46h20v6a10 10 0 0 1-20 0zM160 46h20v6a10 10 0 0 1-20 0z" fill="#ffffff" opacity=".6"/>
+<rect x="56" y="64" width="74" height="60" rx="5" fill="#cfe2ff" stroke="#1d2b4a" stroke-width="2.5"/><path d="M58 84h70M58 104h70" stroke="#1d2b4a" stroke-width="2"/><rect x="62" y="72" width="10" height="11" rx="2" fill="#e5383b"/><rect x="76" y="70" width="10" height="13" rx="2" fill="#22b07d"/><rect x="90" y="73" width="10" height="10" rx="2" fill="#f2b705"/><rect x="104" y="71" width="10" height="12" rx="2" fill="#e9823f"/>
+<rect x="62" y="91" width="22" height="12" rx="3" fill="#fff" stroke="#3b6fd8" stroke-width="2"/><rect x="90" y="91" width="22" height="12" rx="3" fill="#fff" stroke="#3b6fd8" stroke-width="2"/>
+<rect x="142" y="80" width="40" height="44" rx="4" fill="#1d2b4a"/><circle cx="174" cy="102" r="2.5" fill="#f2b705"/></svg><div class="who-t"><h3>Convenience stores and grab-and-go</h3><p>Open coolers and ready-made food on display, with temperature logs for every inspection.</p></div></div><div class="who-c"><svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="22" fill="#dfe9fb"/><ellipse cx="120" cy="128" rx="80" ry="7" fill="#c9d8f2"/>
+<rect x="58" y="78" width="64" height="44" rx="6" fill="#f4c9d4"/><rect x="58" y="78" width="64" height="12" rx="6" fill="#ffffff"/><path d="M58 90c6 6 10 0 16 6s10-6 16 0 10-6 16 0 10 0 16-6" fill="#ffffff"/><circle cx="90" cy="70" r="7" fill="#e5383b"/><path d="M90 63c2-6 6-8 8-8" stroke="#22b07d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M140 104c4-26 52-30 64 0-8 10-56 12-64 0z" fill="#e7a85e"/><path d="M152 88c6 10 6 18 2 24M168 82c4 12 4 22 0 30M184 86c0 10-2 18-6 24" stroke="#b9732f" stroke-width="3" fill="none" stroke-linecap="round"/></svg><div class="who-t"><h3>Bakeries and ready-made food</h3><p>Cream, fillings and dough that must stay cold from the night shift to the morning rush.</p></div></div><div class="who-c"><svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="22" fill="#dfe9fb"/><path d="M40 40l50-10 60 14 50-12v90l-50 12-60-14-50 10z" fill="#ffffff" stroke="#b8c9e8" stroke-width="2"/><path d="M90 30v90M150 44v90" stroke="#b8c9e8" stroke-width="2"/>
+<path d="M60 60c20 10 30 30 60 26s40 20 70 10" stroke="#cfdcf3" stroke-width="6" fill="none"/>
+<g fill="#3b6fd8"><path d="M70 74a9 9 0 1 1 18 0c0 8-9 16-9 16s-9-8-9-16z"/><path d="M118 60a9 9 0 1 1 18 0c0 8-9 16-9 16s-9-8-9-16z"/><path d="M160 88a9 9 0 1 1 18 0c0 8-9 16-9 16s-9-8-9-16z"/></g>
+<path d="M100 98a9 9 0 1 1 18 0c0 8-9 16-9 16s-9-8-9-16z" fill="#e5383b"/><g fill="#fff"><circle cx="79" cy="74" r="3.2"/><circle cx="127" cy="60" r="3.2"/><circle cx="169" cy="88" r="3.2"/><circle cx="109" cy="98" r="3.2"/></g>
+<path d="M140 108a9 9 0 1 1 18 0c0 8-9 16-9 16s-9-8-9-16z" fill="#22b07d"/><circle cx="149" cy="108" r="3.2" fill="#fff"/></svg><div class="who-t"><h3>Franchise groups</h3><p>From 5 to 500 locations. Every unit, every restaurant, one dashboard and one PM plan.</p></div></div></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     ABOUT
+     ========================================================= -->
+<section class="band soft" id="about">
+  <div class="wrap about">
+    <div>
+      <h2>Meet QIMBY.</h2>
+      <p class="lead" style="margin-top:22px">QIMBY is a technology company built by a team with more than 10 years in HVAC. In restaurant after restaurant, we saw the same thing: nobody was watching the equipment until it broke. So we built QIMBY to keep an eye on it for you.</p>
+      <div class="ab-how">
+        <div><span class="n">1</span><div><b>We watch</b><p>Sensors and alerts, 24/7.</p></div></div>
+        <div><span class="n">2</span><div><b>We maintain</b><p>Regular PM, included in your plan.</p></div></div>
+        <div><span class="n">3</span><div><b>We report</b><p>Photos, history and costs for every unit.</p></div></div>
+        <div><span class="n">4</span><div><b>We protect your budget</b><p>Independent repair estimates at market price. You know what a repair really costs, so no one can overcharge you.</p></div></div>
+      </div>
+      <div class="ab-val"><span>Less lost food</span><span>Fewer emergency calls</span><span>Lower energy bills</span><span>Inspection-ready</span><span>Fair repair prices</span></div>
+    </div>
+    <div class="pic"><img src="img/qimby-point.png" alt="Qimby mascot pointing at you"></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     FINAL CTA
+     ========================================================= -->
+<section class="band" id="contact">
+  <div class="wrap cta2 reveal">
+    <div class="tx">
+      <h2>Start with a pilot on 1–3 restaurants.</h2>
+      <p>We install sensors, do a full PM and send you real reports from your own equipment. You see the results before you scale.</p>
+      <button class="btn main" type="button" data-demo><span class="bi">Start a Pilot <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></button>
+    </div>
+    <div class="fig2"><span class="glow"></span><img src="img/qimby-full.png" alt="Qimby mascot"></div>
+  </div>
+</section>
+
+
+</main>
+
+<!-- =========================================================
+     FOOTER: contacts are PLACEHOLDERS
+     ========================================================= -->
+<footer>
+  <div class="wrap ft">
+    <div><a class="logo" href="#top"><svg class="qmark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1d2840"/><circle cx="19.6" cy="19.2" r="8.6" fill="none" stroke="#fff" stroke-width="4.6"/><path d="M22.6 22.4l6.2 6.2" stroke="#fff" stroke-width="4.8" stroke-linecap="round"/></svg><span>QIMBY<b>.</b></span></a><p style="margin-top:12px">Healthy equipment. Healthy business.</p><p style="margin-top:10px"><a href="mailto:info@qimby.ai">info@qimby.ai</a> · <a href="tel:+19497053775">(949) 705-3775</a></p></div>
+    <div><h4>Solutions</h4><a href="monitoring.html">Monitoring</a><a href="pm.html">Preventive Maintenance</a><a href="service.html">Service &amp; Repair</a></div>
+    <div><h4>Technology</h4><a href="#reports">Reports</a><a href="#technology">Platform</a><a href="#how">Alerts</a></div>
+    <div><h4>Company</h4><a href="pricing.html">Pricing</a><a href="cases.html">Cases</a><a href="#who">Who it's for</a><a href="#about">About</a><a href="https://app.qimby.ai/">Login</a></div>
+  </div>
+  <div class="wrap" style="margin-top:28px">© 2026 Level Service Inc.</div>
+</footer>
+
+<!-- Start a Pilot form (opens from every Start a Pilot / quote button) -->
+<dialog id="demo">
+  <form class="dlg" id="demo-form" method="dialog">
+    <button class="x" type="button" id="demo-x" aria-label="Close">×</button>
+    <h2>Start a Pilot</h2>
+    <p class="muted">Try QIMBY on 1–3 of your restaurants before rolling it out. We'll get back within one business day.</p>
+    <ul class="pil-l"><li>Sensors installed in one visit</li><li>Full PM with photo report for every unit</li><li>Live alerts plus daily and weekly health reports</li></ul>
+    <div class="r2"><label for="d-name"><span>Name <i class="req">*</i></span><input id="d-name" autocomplete="name" required></label><label for="d-co">Company<input id="d-co" autocomplete="organization"></label></div>
+    <div class="r2"><label for="d-mail"><span>Email <i class="req">*</i></span><input id="d-mail" type="email" autocomplete="email" required></label><label for="d-phone">Phone<input id="d-phone" type="tel" autocomplete="tel"></label></div>
+    <div class="r2"><label for="d-role">Your role<select id="d-role"><option>CEO / Owner</option><option>District Manager</option><option>General Manager</option><option>Facilities</option><option>Other</option></select></label><label for="d-state"><span>State <i class="req">*</i></span><input id="d-state" placeholder="e.g. CA" required></label></div>
+    <label for="d-msg">Message<textarea id="d-msg" placeholder="Walk-ins, AC units, anything we should know"></textarea></label>
+    <button class="btn main" type="submit"><span class="bi">Request a pilot</span></button>
+    <p class="ok" id="demo-ok">Thank you! This is a mockup, so nothing was sent. On the live site this goes to the QIMBY team.</p>
+  </form>
+</dialog>
+
+<!-- =========================================================
+     FLOATING QIMBY HELPER (bottom right, on every page)
+     Menu links: edit the <a> items below
+     ========================================================= -->
+<div class="qhelp" id="qhelp">
+  <div class="qh-bubble" id="qh-bubble"><button type="button" class="qh-close" id="qh-bx" aria-label="Hide">×</button><span id="qh-say">Got questions? Ask me!</span></div>
+  <div class="qh-panel" id="qh-panel" role="dialog" aria-label="QIMBY help">
+    <div class="qh-top"><img src="img/qimby-head.png" alt=""><div><b>Hi, I'm Qimby</b><span>How can we help?</span></div></div>
+    <button type="button" class="qh-item" data-demo>Start a pilot (1–3 restaurants)</button>
+    <a class="qh-item" href="cases.html#contact">Get the presentation by email</a>
+    <a class="qh-item" href="cases.html">See real cases</a>
+    <a class="qh-item" href="tel:+19497053775">Call us: (949) 705-3775</a>
+    <a class="qh-item" href="https://app.qimby.ai/">Log in to the platform</a>
+  </div>
+  <button type="button" class="qh-btn" id="qh-btn" aria-label="Open QIMBY help" aria-expanded="false"><span class="qh-shadow"></span><img src="img/qimby-full.png" alt=""></button>
+</div>
+
+<script>
+{
+/* =========================================================
+   HERO DEMO: Walk-in Cooler cycle 37°F → 45°F → 55°F (18 s)
+   ========================================================= */
+const DEMO=[ // [seconds, state, cooler °F, critical count, warning count]
+  [0,'ok',37,0,3],[3,'ok',38,0,3],[6,'warn',45,0,4],[11,'crit',55,1,3]
+];
+const CYCLE=18;
+const scene=document.getElementById('scene');
+const $=id=>document.getElementById(id);
+const check='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const warnI='<svg viewBox="0 0 24 24" fill="#fff"><path d="M10.2 3.5h3.6l-.6 11.5h-2.4z"/><circle cx="12" cy="19.2" r="2"/></svg>';
+let t0=performance.now(),last=-1;
+const tick=()=>{
+  const s=((performance.now()-t0)/1000)%CYCLE;
+  let step=0;DEMO.forEach((d,i)=>{if(s>=d[0])step=i});
+  if(step!==last){
+    last=step;const d=DEMO[step];
+    scene.dataset.s=d[1];$('t-cooler').textContent=d[2]+'°F';
+    const word=n=>n===1?'restaurant':'restaurants';
+    [['crit',d[3]],['warn',d[4]],['ok',50-d[3]-d[4]]].forEach(([k,n])=>{$('n-'+k).textContent=n;$('w-'+k).textContent=word(n)});
+    $('st-cooler').innerHTML=d[1]==='ok'?check:warnI;
+    // small natural changes in other rooms
+    const j=()=>Math.round(Math.random()*2-1);
+    $('t-dining').textContent=(72+j())+'°F';$('t-kitchen').textContent=(74+j())+'°F';$('t-freezer').textContent=(-4+j())+'°F';
+  }
+  requestAnimationFrame(tick);
+};
+requestAnimationFrame(tick);
+// health ring fills to 92%
+setTimeout(()=>{$('ringv').style.strokeDashoffset=264*(1-.92);let p=0;const iv=setInterval(()=>{p+=2;$('pct').textContent=Math.min(p,92)+'%';if(p>=92)clearInterval(iv)},40)},300);
+
+
+/* week drift chart moved to cases.html */
+
+/* =========================================================
+   PLATFORM DEMO DATA (neutral, no real brands)
+   ========================================================= */
+const LOCS=[
+  ['Restaurant #104','Long Beach, CA',1,1],['Restaurant #212','Pasadena, CA',1,0],['Restaurant #318','Riverside, CA',1,0],
+  ['Restaurant #057','Irvine, CA',0,0],['Grocery Store #126','Torrance, CA',0,0],['Bakery #401','Phoenix, AZ',0,0],
+  ['Bakery #415','Las Vegas, NV',0,0],['Pharmacy #422','Houston, TX',0,0]
+];
+/* fill the list up to 70 restaurants (alerts first, then normal) */
+const TYPES=['Restaurant','Restaurant','Restaurant','Restaurant','Grocery Store','Bakery','Bakery','Pharmacy'];
+const CITIES=['Las Vegas, NV','Houston, TX','New York, NY','Scottsdale, AZ','Henderson, NV','Dallas, TX','Brooklyn, NY','Tempe, AZ','Austin, TX','Queens, NY','Mesa, AZ','North Las Vegas, NV','San Antonio, TX','Bronx, NY','Chandler, AZ','Fort Worth, TX','Buffalo, NY','Tucson, AZ','Paradise, NV','Plano, TX','Yonkers, NY','Glendale, AZ','El Paso, TX','Rochester, NY','Gilbert, AZ','Arlington, TX','Albany, NY','Peoria, AZ','Irving, TX','Staten Island, NY'];
+for(let i=0;LOCS.length<70;i++)LOCS.push([TYPES[i%TYPES.length]+' #'+String(430+i*7).padStart(3,'0'),CITIES[(i+3)%CITIES.length],0,0]);
+$('locs').innerHTML=LOCS.map(l=>`<li class="${l[3]?'on':''}"><span class="sd${l[2]?' bad':''}"></span><span>${l[0]}<small>${l[1]}</small></span></li>`).join('');
+const UNITS=[ // name, alert?, room, duct, ΔT, duration
+  ['AC1 · Kitchen',1,'95°F','92°F','3°F','01:12:40'],
+  ['AC2 · Dining',0,'73°F','46°F','27°F','—'],
+  ['AC3 · Dining',0,'72°F','51°F','21°F','—'],
+  ['AC4 · Kitchen',0,'69°F','44°F','25°F','—'],
+  ['Walk-in Cooler',0,'35°F','—','—','—'],
+  ['Walk-in Freezer',1,'25°F','—','—','00:46:15']
+];
+$('units').innerHTML=UNITS.map(u=>`<tr><td>${u[0]}</td><td><span class="tag${u[1]?' bad':''}">${u[1]?'Alert':'Normal'}</span></td><td class="n"><b>${u[2]}</b></td><td class="n">${u[3]}</td><td class="n">${u[4]}</td><td class="n">${u[5]}</td></tr>`).join('');
+
+/* Weekly report: restaurants in the district (status: g / y / r) */
+const RLIST=[['Restaurant #104','r','Walk-in cooler 44°F'],['Restaurant #212','y','AC2 working harder'],['Restaurant #318','g','All good'],['Restaurant #057','g','All good'],['Restaurant #126','g','All good'],['Restaurant #401','g','All good']];
+$('rlist').innerHTML=RLIST.map(r=>`<li class="${r[1]}"><i></i><span>${r[0]}</span><em>${r[2]}</em></li>`).join('');
+
+/* =========================================================
+   UI: dropdowns, mobile menu, sticky header, reveal, dialog
+   ========================================================= */
+document.querySelectorAll('.menu>li>button').forEach(b=>b.addEventListener('click',()=>{
+  const li=b.parentElement,o=!li.classList.contains('open');
+  document.querySelectorAll('.menu>li').forEach(x=>x.classList.remove('open'));
+  li.classList.toggle('open',o);b.setAttribute('aria-expanded',o);
+}));
+const hdr=$('hdr');
+$('burger').addEventListener('click',()=>hdr.classList.toggle('mob'));
+document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>{hdr.classList.remove('mob');document.querySelectorAll('.menu>li').forEach(x=>x.classList.remove('open'))}));
+addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const dlg=$('demo');
+document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',()=>{$('demo-ok').style.display='none';dlg.showModal()}));
+$('demo-x').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('demo-form').addEventListener('submit',e=>{e.preventDefault();$('demo-ok').style.display='block'});
+
+/* floating Qimby helper */
+const qb=$('qh-btn'),qp=$('qh-panel'),qbub=$('qh-bubble');
+setTimeout(()=>{if(!qp.classList.contains('on'))qbub.classList.add('on')},3000);
+/* bubble phrases: edit this list */
+const QSAY=["Got questions? Ask me!","Hi! I'm Qimby. Need help?","Try QIMBY on 1–3 restaurants?","Curious how much you could save?"];
+let qi=0;const qsay=$('qh-say');
+setInterval(()=>{if(!qbub.classList.contains('on'))return;qsay.style.opacity=0;setTimeout(()=>{qi=(qi+1)%QSAY.length;qsay.textContent=QSAY[qi];qsay.style.opacity=1},350)},7000);
+$('qh-bx').addEventListener('click',e=>{e.stopPropagation();qbub.classList.remove('on')});
+const qtoggle=()=>{const o=!qp.classList.contains('on');qp.classList.toggle('on',o);$('qhelp').classList.toggle('open',o);qb.setAttribute('aria-expanded',o);qbub.classList.remove('on')};
+qb.addEventListener('click',qtoggle);qbub.addEventListener('click',qtoggle);
+const qclose=()=>{qp.classList.remove('on');$('qhelp').classList.remove('open')};
+qp.querySelectorAll('.qh-item').forEach(i=>i.addEventListener('click',qclose));
+document.addEventListener('click',e=>{if(!$('qhelp').contains(e.target))qclose()});
+}
+</script>
+</body>
+</html>
