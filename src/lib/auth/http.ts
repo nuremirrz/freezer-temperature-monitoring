@@ -12,7 +12,25 @@ export function unauthorized(message = "Sign in required") {
   return NextResponse.json({ error: "unauthorized", message }, { status: 401 });
 }
 
+/**
+ * The caller's address, for the rate-limit bucket and the session audit record.
+ *
+ * Ask Cloudflare first. Both names this app answers on sit behind it -- app.qimby.ai
+ * through our own zone, qimby.onrender.com through Render's -- and the edge sets
+ * cf-connecting-ip itself. A caller cannot forge one: a request that arrives carrying
+ * that header is refused at the edge with 403 "error code: 1000" and never reaches us.
+ *
+ * x-forwarded-for is the opposite. Anyone may send it, and the edge only appends to the
+ * chain, so its first entry is whatever the caller wrote there. Reading that first used
+ * to hand out a fresh rate-limit bucket per request: rotating the header through a /24
+ * let thirteen sign-in attempts through a limit of ten a minute without one 429. It stays
+ * only as the fallback for requests that reach the app without an edge in front -- the dev
+ * server, a future host -- where there is nothing better and a single shared bucket for
+ * everyone would be worse.
+ */
 export function clientIp(req: NextRequest): string | null {
+  const edge = req.headers.get("cf-connecting-ip");
+  if (edge) return edge.trim();
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();
   return req.headers.get("x-real-ip");
