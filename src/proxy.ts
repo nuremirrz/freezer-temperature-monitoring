@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { MARKETING_HOST, requestHost } from "@/lib/hosts";
 
 const SESSION_COOKIE = "qimby_session";
 /** Reachable without a session */
 const AUTH_PAGES = new Set(["/login", "/forgot-password", "/reset-password"]);
 /** Pointless while signed in */
 const GUEST_ONLY = new Set(["/login"]);
-/** The marketing site; the app answers on app.qimby.ai and on the old onrender address */
-const MARKETING_HOST = /^(www\.)?qimby\.ai$/i;
 
 /**
  * Fast cookie-presence gate. The real check (session exists, not expired) happens in the
@@ -22,7 +21,7 @@ export function proxy(req: NextRequest) {
   // the app's paths (/team, /login, …) resolve to files that do not exist there
   // and 404, which is what we want — the app lives on app.qimby.ai. Sign-in is
   // untouched on every other host, this returns before the gate below.
-  if (MARKETING_HOST.test(req.headers.get("host")?.split(":")[0] ?? "")) {
+  if (MARKETING_HOST.test(requestHost(req.headers))) {
     const file = pathname === "/" ? "/landing/index.html" : `/landing${pathname}`;
     return NextResponse.rewrite(new URL(file, req.url));
   }
