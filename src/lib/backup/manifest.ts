@@ -47,6 +47,11 @@ export const BACKUP_MODELS: BackupModel[] = [
   // Cheap to lose and cheap to refetch (npm run weather:backfill), but a restore should not
   // have to know that.
   { name: "WeatherReading", delegate: "weatherReading", cursor: "id" },
+  // Enquiries from the marketing site. No foreign keys, so the position is free — but of
+  // everything here this is the table that cannot be reconstructed from anywhere: a reading
+  // comes back from the sensor, a weather row from Open-Meteo, and a person who wrote to us
+  // once does not write again.
+  { name: "Lead", delegate: "lead", cursor: "id" },
 ];
 
 export interface BackupMeta {

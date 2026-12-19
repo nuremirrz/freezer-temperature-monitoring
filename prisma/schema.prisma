@@ -434,3 +434,43 @@ model UnknownUplink {
 
   @@index([devEui])
 }
+
+/// Which form someone filled in on the marketing site. Two of them, with different promises:
+/// "Start a Pilot" asks for a trial, "Get the presentation" asks for a document to be sent.
+/// Both are the same thing to us — somebody wants to be contacted — so they share one table.
+enum LeadKind {
+  pilot
+  presentation
+}
+
+/// A request from the public site at qimby.ai.
+///
+/// Written to the database first, announced to Telegram second, and never the other way round.
+/// A reading a sensor fails to deliver arrives again five minutes later; a person who fills in
+/// a form and hears nothing does not come back. `notifiedAt` stays null when the announcement
+/// failed, so those are findable rather than lost.
+model Lead {
+  id         String    @id @default(cuid())
+  kind       LeadKind
+  name       String
+  email      String
+  company    String?
+  phone      String?
+  role       String?
+  /// US state, as typed — the pilot form asks for it, the presentation form does not.
+  state      String?
+  /// How many restaurants, as typed. A string on purpose: "12", "~40" and "not sure" are all answers.
+  locations  String?
+  message    String?
+  /// Page the form was sent from, e.g. "/pricing.html", so we know what they were reading.
+  page       String?
+  /// Caller's address as the edge reported it; see clientIp() in src/lib/auth/http.ts.
+  ip         String?
+  userAgent  String?
+  /// When Telegram accepted the announcement. Null means it did not, and nobody was told.
+  notifiedAt DateTime? @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([createdAt])
+  @@index([notifiedAt])
+}
