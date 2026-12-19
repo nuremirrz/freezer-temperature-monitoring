@@ -33,12 +33,15 @@ export const leadSchema = z.object({
   /** Where the form was submitted from, filled in by the page itself. */
   page: optionalText(200),
   /**
-   * Honeypot. The field is hidden from people and left empty by them; a bot that fills every
-   * input it finds gives itself away here. Anything in it means the submission is dropped —
-   * quietly, with the same answer a person gets, because telling a bot it was caught only
-   * teaches whoever wrote it.
+   * Honeypot. Hidden from people and left empty by them; a bot that fills every input it finds
+   * gives itself away here.
+   *
+   * The name is deliberately meaningless. It used to be "website", which is a real field name
+   * on real forms — browsers and password managers know that word and fill it. For a person
+   * whose manager did that, the submission was quietly discarded, which is the opposite of
+   * what a honeypot is for. Nothing autofill recognises should appear here again.
    */
-  website: z.string().max(200).optional(),
+  qb_nonce: z.string().max(200).optional(),
 });
 
 export type LeadInput = z.infer<typeof leadSchema>;

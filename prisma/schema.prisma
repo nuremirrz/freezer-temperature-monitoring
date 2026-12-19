@@ -469,6 +469,11 @@ model Lead {
   userAgent  String?
   /// When Telegram accepted the announcement. Null means it did not, and nobody was told.
   notifiedAt DateTime? @db.Timestamptz(6)
+  /// The hidden field was filled in, which a person's browser does not do and a form-filling
+  /// bot does. Kept rather than dropped: a honeypot's job is to keep noise out of Telegram,
+  /// not to delete people. If a password manager ever fills that field for a real person, the
+  /// enquiry is here to be found instead of gone without trace.
+  suspectedBot Boolean @default(false)
   createdAt  DateTime  @default(now()) @db.Timestamptz(6)
 
   @@index([createdAt])

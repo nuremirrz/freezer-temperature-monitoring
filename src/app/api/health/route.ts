@@ -24,12 +24,15 @@ const DEGRADED_AFTER_MIN = 20;
 export async function GET() {
   const now = new Date();
   try {
-    const [count, f, storage, leadsAwaitingNotice] = await Promise.all([
+    const [count, f, storage, leadsAwaitingNotice, leadsSuspectedBots] = await Promise.all([
       prisma.sensor.count(),
       currentFreshness(now),
       dbSize(prisma, now.getTime()),
       // Enquiries saved but never announced: the row survived, the Telegram message did not.
-      prisma.lead.count({ where: { notifiedAt: null } }),
+      // Marked submissions are excluded — they have no notifiedAt by design, and counting them
+      // here would bury the ones that are genuinely waiting.
+      prisma.lead.count({ where: { notifiedAt: null, suspectedBot: false } }),
+      prisma.lead.count({ where: { suspectedBot: true } }),
     ]);
     const noUplink = count > 0 && (f.minutesSinceUplink === null || f.minutesSinceUplink > DEGRADED_AFTER_MIN);
     const writes = writeErrorStatus();
@@ -76,7 +79,10 @@ export async function GET() {
       // Enquiries from the marketing site that nobody was told about. Reported, but deliberately
       // not a reason to turn "degraded": that drives the watchdog, and one old unannounced
       // enquiry is somebody's follow-up, not an outage.
-      leads: { awaitingNotice: leadsAwaitingNotice },
+      // suspectedBots is here to be looked at, not acted on: it should creep up slowly with
+      // real bots. A jump means the honeypot is catching people, and those enquiries are in
+      // the table waiting to be read.
+      leads: { awaitingNotice: leadsAwaitingNotice, suspectedBots: leadsSuspectedBots },
       notifications: notificationHealth(),
       // "console" means confirmation and reset links are only being printed to this log —
       // nobody can finish signing up or recover a password until a provider is configured.
