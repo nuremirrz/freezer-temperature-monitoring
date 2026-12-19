@@ -69,9 +69,22 @@ describe("leadSchema", () => {
     expect(leadSchema.safeParse({ ...base, kind: "something-else" }).success).toBe(false);
   });
 
-  it("keeps the honeypot, because dropping it is the route's decision and not the schema's", () => {
-    const r = leadSchema.safeParse({ ...base, website: "http://spam.example" });
+  it("keeps the honeypot, because what to do about it is the route's decision", () => {
+    const r = leadSchema.safeParse({ ...base, qb_nonce: "http://spam.example" });
     expect(r.success).toBe(true);
-    if (r.success) expect(r.data.website).toBe("http://spam.example");
+    if (r.success) expect(r.data.qb_nonce).toBe("http://spam.example");
+  });
+
+  /**
+   * The honeypot used to be called "website", which browsers and password managers fill on
+   * their own. This holds the name away from anything autofill has a word for — the risk is
+   * not a bot getting through, it is a person being marked as one.
+   */
+  it("does not name the honeypot after a field autofill recognises", () => {
+    const named = Object.keys(leadSchema.shape);
+    for (const tempting of ["website", "url", "homepage", "address", "fax", "organization"]) {
+      expect(named).not.toContain(tempting);
+    }
+    expect(named).toContain("qb_nonce");
   });
 });

@@ -26,21 +26,26 @@ export async function POST(req: NextRequest) {
   const parsed = await parseBody(req, leadSchema);
   if (!parsed.ok) return parsed.response;
 
-  const { website, ...input } = parsed.data;
+  const { qb_nonce, ...input } = parsed.data;
 
-  // Honeypot filled: a bot. Answered exactly as a person is, and nothing is written — saying
-  // "caught you" only tells whoever wrote it which field to leave alone next time.
-  if (website !== undefined && website.trim() !== "") return json({ status: "ok" });
+  // The hidden field was filled in, which a person does not do. Written anyway, and marked:
+  // a honeypot exists to keep noise out of Telegram, not to decide who gets to reach us. If
+  // a password manager ever fills it for someone real, the enquiry is in the table instead of
+  // nowhere. The answer is the same one a person gets, because telling a bot it was caught
+  // only says which field to leave alone next time.
+  const suspectedBot = qb_nonce !== undefined && qb_nonce.trim() !== "";
 
   const lead = await prisma.lead.create({
     data: {
       ...input,
+      suspectedBot,
       ip: clientIp(req),
       userAgent: req.headers.get("user-agent")?.slice(0, 500) ?? null,
     },
   });
 
-  if (await announceLead(leadMessage(lead))) {
+  // Marked submissions are not announced -- that is the whole point of the trap.
+  if (!suspectedBot && (await announceLead(leadMessage(lead)))) {
     await prisma.lead.update({ where: { id: lead.id }, data: { notifiedAt: new Date() } });
   }
 
