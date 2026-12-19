@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import L from "leaflet";
@@ -38,21 +38,50 @@ function markerIcon(status: LocationStatus, selected: boolean) {
   });
 }
 
-/** Leaflet renders blank when its container was hidden while sizing. */
-function AutoResize() {
+/**
+ * Everything that moves the camera, in one place, because it all waits on the same thing:
+ * a container Leaflet has measured at a real size.
+ *
+ * Leaflet measures the container once, when the map is created, and keeps that size until
+ * something calls `invalidateSize()`. On a phone this map is created inside a `display:none`
+ * column -- the locations screen shows the list there until a restaurant is picked -- so the
+ * map starts life 0x0. Every camera calculation divides by the viewport, so a 0x0 map yields
+ * NaN, and `flyTo` turns that into `Invalid LatLng object: (NaN, NaN)`, thrown out of the
+ * effect. React has no boundary to catch it, so the whole app goes to the error page: the
+ * bug was tapping a restaurant on a phone, because React revealed the column and ran the
+ * effect in the same commit, while Leaflet still held the 0x0 it measured when hidden.
+ *
+ * So nothing moves until the container has been measured at a real size, and gaining one
+ * (the column appears, the phone is turned) re-runs the move with honest numbers.
+ */
+function MapCamera({ selectedId }: { selectedId?: string }) {
   const map = useMap();
+  const locations = useLiveStore((s) => s.locations);
+  // Starts false even on a wide screen: the observer reports the real size before the first
+  // paint, so the camera is at most one frame late and never works from a size it guessed.
+  const [sized, setSized] = useState(false);
+
   useEffect(() => {
-    const ro = new ResizeObserver(() => map.invalidateSize());
+    const measure = () => {
+      map.invalidateSize();
+      const { x, y } = map.getSize();
+      setSized(x > 0 && y > 0);
+    };
+    const ro = new ResizeObserver(measure);
     ro.observe(map.getContainer());
     return () => ro.disconnect();
   }, [map]);
-  return null;
-}
 
-function FlyToSelected({ selectedId }: { selectedId?: string }) {
-  const map = useMap();
-  const locations = useLiveStore((s) => s.locations);
+  // Fit every pin while nothing is picked, so any set of locations is visible without panning
   useEffect(() => {
+    if (!sized || selectedId || locations.length === 0) return;
+    const bounds = L.latLngBounds(locations.map((l) => [l.lat, l.lng] as [number, number]));
+    map.fitBounds(bounds, { padding: [70, 70], maxZoom: 12 });
+  }, [sized, selectedId, locations, map]);
+
+  // ...and fly to the one that is
+  useEffect(() => {
+    if (!sized) return;
     const loc = locations.find((l) => l.id === selectedId);
     if (!loc) return;
     // Offset the centre so the marker clears the floating panel on wide viewports
@@ -60,19 +89,8 @@ function FlyToSelected({ selectedId }: { selectedId?: string }) {
     const offset = map.getSize().x >= 768 ? 230 : 0;
     const point = map.project([loc.lat, loc.lng], zoom).subtract(L.point(offset, 0));
     map.flyTo(map.unproject(point, zoom), zoom, { duration: 0.8 });
-  }, [selectedId, locations, map]);
-  return null;
-}
+  }, [sized, selectedId, locations, map]);
 
-/** Fits all pins on first load, so any set of locations is visible without panning. */
-function FitAll({ enabled }: { enabled: boolean }) {
-  const map = useMap();
-  const locations = useLiveStore((s) => s.locations);
-  useEffect(() => {
-    if (!enabled || locations.length === 0) return;
-    const bounds = L.latLngBounds(locations.map((l) => [l.lat, l.lng] as [number, number]));
-    map.fitBounds(bounds, { padding: [70, 70], maxZoom: 12 });
-  }, [enabled, locations, map]);
   return null;
 }
 
@@ -100,9 +118,7 @@ export default function MapView({ selectedId }: { selectedId?: string }) {
           maxNativeZoom={16}
           maxZoom={18}
         />
-        <FitAll enabled={!selectedId} />
-        <FlyToSelected selectedId={selectedId} />
-        <AutoResize />
+        <MapCamera selectedId={selectedId} />
 
         {locations.map((loc) => (
           <Marker
