@@ -24,10 +24,12 @@ const DEGRADED_AFTER_MIN = 20;
 export async function GET() {
   const now = new Date();
   try {
-    const [count, f, storage] = await Promise.all([
+    const [count, f, storage, leadsAwaitingNotice] = await Promise.all([
       prisma.sensor.count(),
       currentFreshness(now),
       dbSize(prisma, now.getTime()),
+      // Enquiries saved but never announced: the row survived, the Telegram message did not.
+      prisma.lead.count({ where: { notifiedAt: null } }),
     ]);
     const noUplink = count > 0 && (f.minutesSinceUplink === null || f.minutesSinceUplink > DEGRADED_AFTER_MIN);
     const writes = writeErrorStatus();
@@ -71,6 +73,10 @@ export async function GET() {
       unreadFields: unreadFieldsSeen(),
       // "supabase" in production once the keys are set; "off" means photo uploads are refused
       photoStorage: getStorage().mode,
+      // Enquiries from the marketing site that nobody was told about. Reported, but deliberately
+      // not a reason to turn "degraded": that drives the watchdog, and one old unannounced
+      // enquiry is somebody's follow-up, not an outage.
+      leads: { awaitingNotice: leadsAwaitingNotice },
       notifications: notificationHealth(),
       // "console" means confirmation and reset links are only being printed to this log —
       // nobody can finish signing up or recover a password until a provider is configured.

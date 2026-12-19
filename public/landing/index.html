@@ -832,17 +832,18 @@ footer{background:var(--navy);color:#b9c3d6;border-top:0}footer .ft h4{color:#ff
 
 <!-- Start a Pilot form (opens from every Start a Pilot / quote button) -->
 <dialog id="demo">
-  <form class="dlg" id="demo-form" method="dialog">
+  <form class="dlg" id="demo-form" method="dialog" data-lead="pilot">
     <button class="x" type="button" id="demo-x" aria-label="Close">×</button>
     <h2>Start a Pilot</h2>
     <p class="muted">Try QIMBY on 1–3 of your restaurants before rolling it out. We'll get back within one business day.</p>
     <ul class="pil-l"><li>Sensors installed in one visit</li><li>Full PM with photo report for every unit</li><li>Live alerts plus daily and weekly health reports</li></ul>
-    <div class="r2"><label for="d-name"><span>Name <i class="req">*</i></span><input id="d-name" autocomplete="name" required></label><label for="d-co">Company<input id="d-co" autocomplete="organization"></label></div>
-    <div class="r2"><label for="d-mail"><span>Email <i class="req">*</i></span><input id="d-mail" type="email" autocomplete="email" required></label><label for="d-phone">Phone<input id="d-phone" type="tel" autocomplete="tel"></label></div>
-    <div class="r2"><label for="d-role">Your role<select id="d-role"><option>CEO / Owner</option><option>District Manager</option><option>General Manager</option><option>Facilities</option><option>Other</option></select></label><label for="d-state"><span>State <i class="req">*</i></span><input id="d-state" placeholder="e.g. CA" required></label></div>
-    <label for="d-msg">Message<textarea id="d-msg" placeholder="Walk-ins, AC units, anything we should know"></textarea></label>
+    <div class="r2"><label for="d-name"><span>Name <i class="req">*</i></span><input id="d-name" name="name" autocomplete="name" required></label><label for="d-co">Company<input id="d-co" name="company" autocomplete="organization"></label></div>
+    <div class="r2"><label for="d-mail"><span>Email <i class="req">*</i></span><input id="d-mail" name="email" type="email" autocomplete="email" required></label><label for="d-phone">Phone<input id="d-phone" name="phone" type="tel" autocomplete="tel"></label></div>
+    <div class="r2"><label for="d-role">Your role<select id="d-role" name="role"><option>CEO / Owner</option><option>District Manager</option><option>General Manager</option><option>Facilities</option><option>Other</option></select></label><label for="d-state"><span>State <i class="req">*</i></span><input id="d-state" name="state" placeholder="e.g. CA" required></label></div>
+    <label for="d-msg">Message<textarea id="d-msg" name="message" placeholder="Walk-ins, AC units, anything we should know"></textarea></label>
+    <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <button class="btn main" type="submit"><span class="bi">Request a pilot</span></button>
-    <p class="ok" id="demo-ok">Thank you! This is a mockup, so nothing was sent. On the live site this goes to the QIMBY team.</p>
+    <p class="ok" id="demo-ok">Thank you! We'll get back to you within one business day.</p>
   </form>
 </dialog>
 
@@ -944,7 +945,6 @@ const dlg=$('demo');
 document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',()=>{$('demo-ok').style.display='none';dlg.showModal()}));
 $('demo-x').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-$('demo-form').addEventListener('submit',e=>{e.preventDefault();$('demo-ok').style.display='block'});
 
 /* floating Qimby helper */
 const qb=$('qh-btn'),qp=$('qh-panel'),qbub=$('qh-bubble');
@@ -961,5 +961,6 @@ qp.querySelectorAll('.qh-item').forEach(i=>i.addEventListener('click',qclose));
 document.addEventListener('click',e=>{if(!$('qhelp').contains(e.target))qclose()});
 }
 </script>
+<script src="js/lead-form.js" defer></script>
 </body>
 </html>

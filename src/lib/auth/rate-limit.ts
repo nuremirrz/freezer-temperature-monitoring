@@ -26,4 +26,9 @@ export const LIMITS = {
   reset: { limit: 10, windowMs: 10 * 60_000 },
   /** Invitations send mail; a runaway loop must not turn an owner's account into a spam source. */
   invite: { limit: 20, windowMs: 10 * 60_000 },
+  /**
+   * The public enquiry forms. Generous for a person — nobody sends five in ten minutes by
+   * accident — and tight enough that a bot which got past the honeypot cannot fill the table.
+   */
+  lead: { limit: 5, windowMs: 10 * 60_000 },
 } as const;
