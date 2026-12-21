@@ -28,9 +28,9 @@ export function TextField({
 
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-ink-soft">{label}</span>
+      <span className="mb-1 block text-[13px] font-medium text-ink-soft">{label}</span>
       <span
-        className={`flex items-center gap-2.5 rounded-lg border bg-panel px-3.5 py-2.5 transition-colors focus-within:border-accent ${
+        className={`flex items-center gap-2.5 rounded-lg border bg-panel px-3 py-2 transition-colors focus-within:border-accent ${
           error ? "border-alert" : "border-line"
         }`}
       >

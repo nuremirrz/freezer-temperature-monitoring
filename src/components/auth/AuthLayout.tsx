@@ -1,92 +1,52 @@
-import {
-  Refrigerator,
-  Snowflake,
-  MapPin,
-  LineChart,
-  Bell,
-  Settings,
-  AlertTriangle,
-  MinusCircle,
-  CheckCircle2,
-  ChevronDown,
-} from "lucide-react";
+import Image from "next/image";
 import QimbyMark from "../QimbyMark";
 
-/** Decorative, faded dashboard preview used on the auth screens */
-function DashboardPreview() {
+/** The wordmark and what the product is, as the marketing site writes it. */
+function BrandLockup() {
   return (
-    <div className="pointer-events-none relative mt-10 w-full max-w-2xl select-none opacity-70 [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)]">
-      <div className="flex overflow-hidden rounded-2xl border border-line bg-panel shadow-sm">
-        {/* mini sidebar */}
-        <div className="flex w-10 shrink-0 flex-col items-center gap-3 border-r border-line-soft bg-page/60 py-3 text-faint">
-          <span className="flex size-6 items-center justify-center rounded bg-offline-soft text-ink-soft">
-            <MapPin size={13} />
-          </span>
-          <LineChart size={13} />
-          <Bell size={13} />
-          <Settings size={13} />
-        </div>
-
-        {/* mini content */}
-        <div className="flex-1 p-3">
-          <div className="mb-2 flex gap-3 border-b border-line-soft pb-1.5 text-[10px]">
-            <span className="border-b-2 border-accent pb-1 font-semibold text-accent">Overview</span>
-            <span className="text-faint">History</span>
-          </div>
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-[10px] font-semibold">Locations</span>
-            <span className="flex items-center gap-0.5 text-[9px] text-faint">
-              Sort: Alerts first <ChevronDown size={9} />
-            </span>
-          </div>
-          <div className="mb-2 grid grid-cols-3 gap-1.5">
-            <div className="rounded-md border border-line-soft p-1.5">
-              <div className="flex items-center gap-1 text-[10px] font-semibold">
-                <AlertTriangle size={10} className="text-alert" /> 3
-              </div>
-              <div className="text-[8px] text-faint">Alerts</div>
-            </div>
-            <div className="rounded-md border border-line-soft p-1.5">
-              <div className="flex items-center gap-1 text-[10px] font-semibold">
-                <MinusCircle size={10} className="text-offline" /> 1
-              </div>
-              <div className="text-[8px] text-faint">Offline</div>
-            </div>
-            <div className="rounded-md border border-line-soft p-1.5">
-              <div className="flex items-center gap-1 text-[10px] font-semibold">
-                <CheckCircle2 size={10} className="text-ok" /> 150
-              </div>
-              <div className="text-[8px] text-faint">Normal</div>
-            </div>
-          </div>
-          {/* mini chart */}
-          <div className="rounded-md border border-line-soft p-1.5">
-            <div className="mb-1 text-[8px] text-faint">Temperature Trend (°F)</div>
-            <svg viewBox="0 0 220 60" className="h-14 w-full">
-              <line x1="0" y1="18" x2="220" y2="18" stroke="#e5484d" strokeWidth="1" strokeDasharray="3 3" />
-              <text x="160" y="15" fontSize="6" fill="#e5484d">10°F Threshold</text>
-              <polyline
-                fill="none"
-                stroke="#2970ff"
-                strokeWidth="1.5"
-                points="0,42 15,44 30,47 45,49 60,48 75,46 90,44 105,42 120,40 135,36 150,30 165,24 180,18 195,13 210,9 220,7"
-              />
-            </svg>
-          </div>
-        </div>
-
-        {/* mini map */}
-        <div className="relative w-2/5 shrink-0 bg-[#e8eef5]">
-          <div className="absolute inset-0 opacity-40" style={{ backgroundImage: "radial-gradient(#c3d0de 1px, transparent 1px)", backgroundSize: "12px 12px" }} />
-          <span className="absolute top-[18%] left-[55%] flex size-3.5 items-center justify-center rounded-full bg-alert text-[7px] text-white shadow">!</span>
-          <span className="absolute top-[38%] left-[25%] size-3 rounded-full border-2 border-white bg-ok shadow" />
-          <span className="absolute top-[50%] left-[65%] size-3 rounded-full border-2 border-white bg-ok shadow" />
-          <span className="absolute top-[62%] left-[40%] flex size-3.5 items-center justify-center rounded-full bg-alert text-[7px] text-white shadow">!</span>
-          <span className="absolute top-[76%] left-[58%] size-3 rounded-full border-2 border-white bg-offline shadow" />
-          <span className="absolute top-[86%] left-[30%] size-3 rounded-full border-2 border-white bg-ok shadow" />
-        </div>
-      </div>
+    <div className="flex items-center gap-3">
+      <QimbyMark size={38} />
+      <span>
+        <span className="block text-sm leading-tight font-bold tracking-[0.06em]">
+          QIMBY<span className="text-accent">.</span>
+        </span>
+        <span className="block text-[11px] text-muted">Equipment Health Monitoring</span>
+      </span>
     </div>
+  );
+}
+
+/**
+ * Qimby himself, on the soft disc the marketing site puts behind him. The image is
+ * decorative — the headline next to it says the same thing — so it carries no alt text.
+ */
+function Mascot({ className }: { className: string }) {
+  return (
+    <div className={`relative shrink-0 ${className}`}>
+      <div
+        aria-hidden
+        className="absolute top-[37%] left-1/2 aspect-square w-[133%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#e1e9fb_0%,#edf1fb_62%,rgba(237,241,251,0)_73%)]"
+      />
+      <Image
+        src="/qimby-mascot.png"
+        alt=""
+        width={431}
+        height={900}
+        // The source is a 480 kB PNG; next/image re-encodes it to a ~65 kB WebP
+        priority
+        className="relative h-full w-auto"
+      />
+    </div>
+  );
+}
+
+/** Everything is fine right now — the promise the product makes, in one line. */
+function HealthPill() {
+  return (
+    <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-panel py-1.5 pr-4 pl-3 text-xs font-medium shadow-[0_1px_3px_rgba(16,24,40,0.08)]">
+      <span className="size-2 rounded-full bg-ok" />
+      All equipment healthy
+    </span>
   );
 }
 
@@ -101,53 +61,37 @@ export default function AuthLayout({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-page">
-      <div className="flex flex-1">
-        {/* Left: brand + hero */}
-        <div className="hidden flex-1 flex-col px-10 py-8 lg:flex xl:px-16">
-          <div className="flex items-center gap-3">
-            <QimbyMark size={44} />
-            <span>
-              <span className="block text-lg leading-tight font-semibold">Qimby</span>
-              <span className="block text-xs text-muted">Freezer Temperature Monitor</span>
-            </span>
-          </div>
+      <header className="mx-auto w-full max-w-[1024px] px-5 pt-6 sm:px-6">
+        <BrandLockup />
+      </header>
 
-          <div className="mt-16 flex items-start gap-8">
-            <div className="relative flex size-28 shrink-0 items-center justify-center rounded-full bg-[#e8edf5]">
-              <Refrigerator size={46} className="text-primary" strokeWidth={1.6} />
-              <Snowflake size={17} className="absolute top-6 right-7 text-primary" />
-            </div>
-            <div className="pt-2">
-              <h1 className="text-4xl leading-tight font-semibold tracking-tight text-primary">
-                {headline[0]}
-                <br />
-                {headline[1]}
-              </h1>
-              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">{subtext}</p>
+      <main className="mx-auto flex w-full max-w-[1024px] flex-1 flex-col items-center justify-center gap-8 px-5 py-8 sm:px-6 lg:flex-row lg:gap-12 lg:py-10">
+        {/* Mascot and promise. Below lg the form matters more than the pitch, so only
+            the mascot and the headline survive, above the card. */}
+        <div className="flex flex-col items-center gap-4 text-center lg:flex-1 lg:flex-row lg:justify-center lg:gap-[72px] lg:text-left">
+          <Mascot className="h-[132px] md:h-[168px] lg:h-[330px] xl:h-[383px]" />
+          <div>
+            <h1 className="text-xl leading-tight font-bold tracking-tight lg:text-3xl lg:leading-[1.13]">
+              {headline[0]}
+              <br />
+              {headline[1]}
+            </h1>
+            <p className="mt-3 hidden max-w-[255px] text-sm leading-5 text-muted lg:block">
+              {subtext}
+            </p>
+            <div className="hidden lg:block">
+              <HealthPill />
             </div>
           </div>
-
-          <DashboardPreview />
         </div>
 
-        {/* Right: form card */}
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-8 sm:px-6 md:py-10">
-          {/* The brand column is off-screen below lg — keep the branding */}
-          <div className="flex items-center gap-3 lg:hidden">
-            <QimbyMark size={36} />
-            <span>
-              <span className="block text-base leading-tight font-semibold">Qimby</span>
-              <span className="block text-[11px] text-muted">Freezer Temperature Monitor</span>
-            </span>
-          </div>
-          <div className="w-full max-w-md rounded-2xl border border-line bg-panel p-6 shadow-sm sm:p-8">
-            {children}
-          </div>
+        <div className="w-full max-w-[320px] rounded-2xl border border-line bg-panel p-6 shadow-sm">
+          {children}
         </div>
-      </div>
+      </main>
 
-      <footer className="flex flex-col items-center gap-3 px-5 py-5 text-center text-xs text-faint md:flex-row md:justify-between md:px-10 md:text-left xl:px-16">
-        <span>© 2026 Qimby</span>
+      <footer className="px-5 py-5 text-center text-xs text-faint sm:px-6 md:text-left">
+        <span className="mx-auto block w-full max-w-[1024px]">© 2026 Qimby</span>
       </footer>
     </div>
   );

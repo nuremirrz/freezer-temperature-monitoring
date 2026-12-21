@@ -19,7 +19,7 @@ function Banner({ tone, text }: { tone: "ok" | "warn"; text: string }) {
   const Icon = tone === "ok" ? CheckCircle2 : AlertTriangle;
   return (
     <div
-      className={`mb-4 flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm ${
+      className={`mb-4 flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] ${
         tone === "ok" ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"
       }`}
     >
@@ -71,8 +71,8 @@ function LoginForm() {
 
   return (
     <>
-      <h2 className="text-center text-2xl font-semibold">Sign in</h2>
-      <p className="mt-1 mb-6 text-center text-sm text-muted">Access your monitoring dashboard</p>
+      <h2 className="text-center text-xl font-semibold">Sign in</h2>
+      <p className="mt-1 mb-4 text-center text-[13px] text-muted">Access your monitoring dashboard</p>
 
       {banner && <Banner {...banner} />}
 
@@ -83,7 +83,7 @@ function LoginForm() {
 
       {formError && <Banner tone="warn" text={formError} />}
 
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className="space-y-2.5">
         <TextField
           label="Work email"
           type="email"
@@ -105,8 +105,8 @@ function LoginForm() {
           autoComplete="current-password"
         />
 
-        <div className="flex items-center justify-between pt-1">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-soft">
+        <div className="flex items-center justify-between pt-0.5">
+          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-ink-soft">
             <input
               type="checkbox"
               checked={remember}
@@ -115,7 +115,7 @@ function LoginForm() {
             />
             Remember me
           </label>
-          <Link href="/forgot-password" className="text-sm font-medium text-accent hover:underline">
+          <Link href="/forgot-password" className="text-[13px] font-medium text-accent hover:underline">
             Forgot password?
           </Link>
         </div>
@@ -123,13 +123,13 @@ function LoginForm() {
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-lg bg-primary py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
+          className="w-full rounded-lg bg-primary py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
         >
           {busy ? "Signing in…" : "Sign in"}
         </button>
       </form>
 
-      <div className="mt-5 border-t border-line-soft pt-4 text-center text-sm text-muted">
+      <div className="mt-3.5 border-t border-line-soft pt-3 text-center text-xs text-muted">
         Accounts are created by invitation — ask the owner of your organization for a link.
       </div>
 
@@ -141,8 +141,8 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <AuthLayout
-      headline={["Real-time visibility.", "Safer cold storage."]}
-      subtext="Monitor freezer temperatures, receive instant alerts, and keep every location operating within range."
+      headline={["Healthy equipment.", "Healthy business."]}
+      subtext="Hi, I'm Qimby. I watch your coolers, freezers and AC 24/7 and warn you before anything breaks."
     >
       <Suspense fallback={null}>
         <LoginForm />
