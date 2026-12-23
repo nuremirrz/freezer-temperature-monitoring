@@ -168,7 +168,7 @@ export default function LocationsList({
                     glance, which is what was wrong with these rows in the first place. */}
                 {loc.unitsTotal === 0 && (
                   <span className="ml-1.5 rounded-full bg-warn-soft px-1.5 py-0.5 text-[10px] font-medium text-warn">
-                    In progress
+                    Awaiting install
                   </span>
                 )}
               </div>
