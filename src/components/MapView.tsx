@@ -77,6 +77,34 @@ function markerIcon(status: LocationStatus, selected: boolean) {
 }
 
 /**
+ * A restaurant with nothing installed yet is not a status, and drawing it as one was the
+ * problem. It carries "offline" -- nothing reports, because there is nothing to report -- so
+ * it came out the same grey as a freezer that has genuinely gone quiet, and, being offline,
+ * it was lifted above every restaurant we are actually watching. There are dozens of them
+ * against a handful of the other kind, so the map filled with grey discs and the working
+ * restaurants vanished underneath: on the day this was written the summary read "Offline 0"
+ * over a map that was nothing but grey, with both healthy restaurants buried.
+ *
+ * So these get a ring instead of a disc, smaller than the rest, with the imagery showing
+ * through the middle. It reads as a place we know about and are not yet watching, and it
+ * cannot be mistaken for any of the three states the legend names. The list already says
+ * this in words on the row ("Awaiting install"); this is that label's shape on the map.
+ */
+function awaitingInstallIcon(selected: boolean) {
+  const size = selected ? 22 : 18;
+  // A dark hairline on both sides of the white ring, so the ring holds its shape whether the
+  // tile under it is a bright roof or dark tree cover.
+  const halo = selected ? "0 0 0 5px rgba(255,255,255,.3)," : "";
+  const shadow = `box-shadow:0 0 0 1.5px rgba(16,24,40,.5),inset 0 0 0 1.5px rgba(16,24,40,.4),${halo}0 1px 4px rgba(0,0,0,.35);`;
+  return L.divIcon({
+    className: "map-marker",
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:transparent;border:2.5px solid rgba(255,255,255,.92);${shadow}"></div>`,
+  });
+}
+
+/**
  * Everything that moves the camera, in one place, because it all waits on the same thing:
  * a container Leaflet has measured at a real size.
  *
@@ -172,15 +200,31 @@ export default function MapView({ selectedId }: { selectedId?: string }) {
         <AttributionControl position="bottomleft" prefix={false} />
         <MapCamera selectedId={selectedId} />
 
-        {locations.map((loc) => (
-          <Marker
-            key={loc.id}
-            position={[loc.lat, loc.lng]}
-            icon={markerIcon(loc.status, loc.id === selectedId)}
-            zIndexOffset={loc.status === "alert" ? 200 : loc.status === "offline" ? 100 : 0}
-            eventHandlers={{ click: () => router.push(`/locations/${loc.id}`) }}
-          />
-        ))}
+        {locations.map((loc) => {
+          const awaiting = loc.unitsTotal === 0;
+          return (
+            <Marker
+              key={loc.id}
+              position={[loc.lat, loc.lng]}
+              icon={
+                awaiting
+                  ? awaitingInstallIcon(loc.id === selectedId)
+                  : markerIcon(loc.status, loc.id === selectedId)
+              }
+              /*
+                Leaflet stacks markers by latitude and adds this on top, so these numbers only
+                decide who wins where pins actually overlap -- which is the retail parks of the
+                Los Angeles basin, and exactly where it matters. A restaurant waiting for its
+                sensors goes under everything: it is the one pin on this map that nobody needs
+                to see, and there are more of them than of every other kind put together.
+              */
+              zIndexOffset={
+                awaiting ? -500 : loc.status === "alert" ? 200 : loc.status === "offline" ? 100 : 0
+              }
+              eventHandlers={{ click: () => router.push(`/locations/${loc.id}`) }}
+            />
+          );
+        })}
       </MapContainer>
 
       {/* Legend — top-right on phones so it clears the map/list toggle */}
@@ -194,6 +238,10 @@ export default function MapView({ selectedId }: { selectedId?: string }) {
           </div>
           <div className="flex items-center gap-2">
             <span className="size-2.5 rounded-full bg-offline" /> Offline
+          </div>
+          {/* A ring, not a dot: the same difference the map draws. */}
+          <div className="flex items-center gap-2">
+            <span className="size-2.5 rounded-full border-2 border-muted" /> Awaiting install
           </div>
         </div>
       </div>
