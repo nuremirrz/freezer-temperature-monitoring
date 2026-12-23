@@ -34,6 +34,12 @@ export interface LocationSummary {
 
 export interface LocationsResponse {
   locations: LocationSummary[];
+  /**
+   * Only the restaurants that have equipment. Ones still waiting for theirs are left out of
+   * every bucket: they are offline in the sense that nothing reports, but there are dozens of
+   * them against a handful of the real kind, and folded in they would turn "Offline" from a
+   * number worth reading into a number nobody reads.
+   */
   summary: StatusCounts;
 }
 

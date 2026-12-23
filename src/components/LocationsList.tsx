@@ -112,6 +112,9 @@ export default function LocationsList({
         <SortDropdown />
       </div>
 
+      {/* Three, as before. Restaurants still waiting for their sensors are counted in none of
+          them — they are neither fine nor broken, and three dozen of them in any one card would
+          drown the handful that the card is for. The row in the list says so instead. */}
       <div className="grid grid-cols-3 gap-2.5 px-4 pb-4 md:px-5">
         <SummaryCard icon={<AlertTriangle size={18} className="text-alert" />} count={summary.alert} label="Alerts" />
         <SummaryCard icon={<MinusCircle size={18} className="text-offline" />} count={summary.offline} label="Offline" />
@@ -161,8 +164,13 @@ export default function LocationsList({
               <div className="truncate text-sm font-medium">{loc.name}</div>
               <div className="truncate text-xs text-muted">
                 {shortAddress(loc)}
-                {/* Just added by the owner: nothing installed, so "normal" is only the absence of news */}
-                {loc.unitsTotal === 0 && <span className="text-faint"> · no equipment yet</span>}
+                {/* A label rather than grey small print: the point is to be unmistakable at a
+                    glance, which is what was wrong with these rows in the first place. */}
+                {loc.unitsTotal === 0 && (
+                  <span className="ml-1.5 rounded-full bg-warn-soft px-1.5 py-0.5 text-[10px] font-medium text-warn">
+                    Awaiting install
+                  </span>
+                )}
               </div>
             </div>
             <ChevronRight size={16} className="shrink-0 text-faint" />

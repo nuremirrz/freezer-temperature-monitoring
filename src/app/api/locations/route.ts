@@ -33,12 +33,15 @@ export async function GET() {
   ]);
 
   const hasReading = new Set(latest.map((r) => r.unitId));
+  // Only restaurants with equipment are summarised. The rest would land in offline and bury
+  // the ones that really did go quiet — three dozen placeholders against a handful of real
+  // outages. The list marks them instead.
   const overall: UnitStatus[] = [];
 
   const payload = locations.map((loc) => {
     const statuses = loc.units.map((u) => deriveUnitStatus(u.alerts, hasReading.has(u.id)));
     const status = deriveLocationStatus(statuses);
-    overall.push(status);
+    if (loc.units.length > 0) overall.push(status);
     return {
       id: loc.id,
       name: loc.name,
