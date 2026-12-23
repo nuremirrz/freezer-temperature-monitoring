@@ -2,11 +2,33 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
+import { AttributionControl, MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { LocationStatus } from "@/lib/api";
 import { useLiveStore } from "@/store/useLiveStore";
+
+/**
+ * One service, drawn twice, because its coverage changes with zoom.
+ *
+ * From z9 up these tiles are PNGs covering US land only: the sea is transparent, and the
+ * mosaic has opaque-white holes punched in it -- one of them sits in the Pacific off San
+ * Diego, squarely inside the view that fits every restaurant. At z8 and below the same
+ * service answers with opaque JPEGs of the whole globe, bathymetry included.
+ *
+ * So BASE is pinned to z8 and upscaled to fill whatever is behind: sea, and anywhere the
+ * detailed mosaic has nothing to say. DETAIL is drawn only from z11 up, where the camera is
+ * closing on a restaurant and the mosaic is solid. The overview comes out seamless, and a
+ * picked location still gets sharp aerial detail.
+ *
+ * Public domain, being a work of the US government, so this needs no key, no billing and no
+ * per-tile cap -- and every restaurant we monitor is inside its coverage.
+ */
+const USGS_IMAGERY =
+  "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}";
+
+const USGS_ATTRIBUTION =
+  'Imagery courtesy of the <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noreferrer">USGS National Map</a>';
 
 const STATUS_COLOR: Record<LocationStatus, string> = {
   normal: "#16a34a",
@@ -22,18 +44,34 @@ const GLYPH: Record<LocationStatus, string> = {
   offline: '<path d="M4.5 9h9" stroke="white" stroke-width="2.2" stroke-linecap="round"/>',
 };
 
+/**
+ * Status is carried by colour, so a pin that blends into the tile behind it loses the
+ * one thing it is there to say. The grey basemap this map used to draw made that easy:
+ * every pin sat on near-white. Satellite imagery does not -- "normal" green lands on
+ * lawns and tree cover, "offline" grey lands on asphalt and flat roofs, and a white
+ * border alone vanishes against concrete and the bright roofs of the retail parks these
+ * restaurants sit in.
+ *
+ * So the edge is three layers, not one, and every pin gets all three: a white border, a
+ * dark hairline just outside it, and a drop shadow. Whatever the tile does, one of the
+ * white and the hairline is always contrasting against it, so the outline holds and the
+ * fill colour stays readable as colour. The status colours themselves are untouched --
+ * they are the same tokens the legend and the rest of the app use, and the legend would
+ * start lying if the map quietly drew its own shades.
+ */
 function markerIcon(status: LocationStatus, selected: boolean) {
-  const size = selected ? 34 : 26;
+  const size = selected ? 36 : 28;
   const color = STATUS_COLOR[status];
-  const ring = selected
-    ? `box-shadow:0 0 0 4px ${color}33, 0 2px 6px rgba(16,24,40,.35);`
-    : "box-shadow:0 2px 6px rgba(16,24,40,.3);";
+  // Painted first to last, so the hairline stays on top of the selection halo: white
+  // border, 1.5px of dark, then the halo's remaining spread, then the shadow.
+  const halo = selected ? `0 0 0 6px ${color}55,` : "";
+  const shadow = `box-shadow:0 0 0 1.5px rgba(16,24,40,.55),${halo}0 2px 8px rgba(0,0,0,.45);`;
   return L.divIcon({
     className: "map-marker",
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
-    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:2.5px solid #fff;${ring}display:flex;align-items:center;justify-content:center;">
-      <svg width="${size * 0.62}" height="${size * 0.62}" viewBox="0 0 18 18">${GLYPH[status]}</svg>
+    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:3px solid #fff;${shadow}display:flex;align-items:center;justify-content:center;">
+      <svg width="${size * 0.58}" height="${size * 0.58}" viewBox="0 0 18 18">${GLYPH[status]}</svg>
     </div>`,
   });
 }
@@ -104,20 +142,34 @@ export default function MapView({ selectedId }: { selectedId?: string }) {
         center={[40.8, -74.09]}
         zoom={11}
         zoomControl
+        // Leaflet's own attribution control would land bottom-right, under the legend;
+        // it is added below instead, where it clears both the legend and the phone's
+        // map/list button.
         attributionControl={false}
         className="h-full w-full"
       >
-        {/* Positron-style light basemap: Esri Light Gray Canvas, free and key-less */}
+        {/* The globe, upscaled from z8, under everything. Carries the credit for both. */}
         <TileLayer
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+          url={USGS_IMAGERY}
+          attribution={USGS_ATTRIBUTION}
+          maxNativeZoom={8}
+          maxZoom={18}
+          zIndex={1}
+        />
+        {/*
+          The detailed mosaic. Native tiles stop at z16 -- z17 is a 404 from the service, not
+          a blank tile -- so the cap stays where the old basemap had it and Leaflet upscales
+          past it. Zoom still runs to 18 because the camera leans on those zooms to frame a
+          selected pin.
+        */}
+        <TileLayer
+          url={USGS_IMAGERY}
+          minZoom={11}
           maxNativeZoom={16}
           maxZoom={18}
+          zIndex={2}
         />
-        <TileLayer
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
-          maxNativeZoom={16}
-          maxZoom={18}
-        />
+        <AttributionControl position="bottomleft" prefix={false} />
         <MapCamera selectedId={selectedId} />
 
         {locations.map((loc) => (
@@ -132,7 +184,7 @@ export default function MapView({ selectedId }: { selectedId?: string }) {
       </MapContainer>
 
       {/* Legend — top-right on phones so it clears the map/list toggle */}
-      <div className="absolute top-4 right-4 z-[1000] rounded-xl bg-panel/95 px-3 py-2 shadow-md md:top-auto md:bottom-4 md:px-4 md:py-3">
+      <div className="absolute top-4 right-4 z-[1000] rounded-xl bg-panel/95 px-3 py-2 ring-1 shadow-lg ring-ink/10 md:top-auto md:bottom-4 md:px-4 md:py-3">
         <div className="flex flex-col gap-2 text-xs font-medium text-ink-soft">
           <div className="flex items-center gap-2">
             <span className="size-2.5 rounded-full bg-ok" /> Normal
