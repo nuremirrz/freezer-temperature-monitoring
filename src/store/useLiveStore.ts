@@ -5,7 +5,7 @@ import {
   api,
   LocationSummary,
   LocationDetail,
-  LocationsSummary,
+  StatusCounts,
   ApiError,
 } from "@/lib/api";
 import { photosChanged } from "@/lib/photo-events";
@@ -23,7 +23,7 @@ export type ConnectionState = "connecting" | "live" | "polling";
 
 interface LiveState {
   locations: LocationSummary[];
-  summary: LocationsSummary;
+  summary: StatusCounts;
   listLoaded: boolean;
   listError: string | null;
 
@@ -75,7 +75,7 @@ function message(err: unknown): string {
 
 export const useLiveStore = create<LiveState>((set, get) => ({
   locations: [],
-  summary: { normal: 0, alert: 0, offline: 0, comingSoon: 0 },
+  summary: { normal: 0, alert: 0, offline: 0 },
   listLoaded: false,
   listError: null,
   details: {},
