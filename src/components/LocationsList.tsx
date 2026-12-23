@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, AlertTriangle, CheckCircle2, MinusCircle } from "lucide-react";
+import { ChevronDown, ChevronRight, AlertTriangle, CheckCircle2, MinusCircle, Clock } from "lucide-react";
 import { shortAddress } from "@/lib/api";
 import { StatusIcon } from "./StatusIcon";
 import QimbyMark from "./QimbyMark";
@@ -112,10 +112,15 @@ export default function LocationsList({
         <SortDropdown />
       </div>
 
-      <div className="grid grid-cols-3 gap-2.5 px-4 pb-4 md:px-5">
+      {/* Four now: a restaurant waiting for its sensors is neither fine nor broken, and there are
+          far more of those than of either, so it gets a card of its own instead of swelling one
+          of the other three. Two by two rather than a row of four — this panel stays narrow at
+          every width, and four across left "Coming soon" wrapping mid-label. */}
+      <div className="grid grid-cols-2 gap-2.5 px-4 pb-4 md:px-5">
         <SummaryCard icon={<AlertTriangle size={18} className="text-alert" />} count={summary.alert} label="Alerts" />
         <SummaryCard icon={<MinusCircle size={18} className="text-offline" />} count={summary.offline} label="Offline" />
         <SummaryCard icon={<CheckCircle2 size={18} className="text-ok" />} count={summary.normal} label="Normal" />
+        <SummaryCard icon={<Clock size={18} className="text-warn" />} count={summary.comingSoon} label="Coming soon" />
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto border-t border-line-soft">
@@ -161,8 +166,13 @@ export default function LocationsList({
               <div className="truncate text-sm font-medium">{loc.name}</div>
               <div className="truncate text-xs text-muted">
                 {shortAddress(loc)}
-                {/* Just added by the owner: nothing installed, so "normal" is only the absence of news */}
-                {loc.unitsTotal === 0 && <span className="text-faint"> · no equipment yet</span>}
+                {/* A label rather than grey small print: the point is to be unmistakable at a
+                    glance, which is what was wrong with these rows in the first place. */}
+                {loc.unitsTotal === 0 && (
+                  <span className="ml-1.5 rounded-full bg-warn-soft px-1.5 py-0.5 text-[10px] font-medium text-warn">
+                    Coming soon
+                  </span>
+                )}
               </div>
             </div>
             <ChevronRight size={16} className="shrink-0 text-faint" />

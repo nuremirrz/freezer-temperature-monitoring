@@ -34,11 +34,16 @@ export async function GET() {
 
   const hasReading = new Set(latest.map((r) => r.unitId));
   const overall: UnitStatus[] = [];
+  // Restaurants with nothing installed are tallied on their own. They would otherwise land in
+  // offline and bury the ones that really did go quiet — three dozen placeholders against a
+  // handful of real outages.
+  let comingSoon = 0;
 
   const payload = locations.map((loc) => {
     const statuses = loc.units.map((u) => deriveUnitStatus(u.alerts, hasReading.has(u.id)));
     const status = deriveLocationStatus(statuses);
-    overall.push(status);
+    if (loc.units.length === 0) comingSoon++;
+    else overall.push(status);
     return {
       id: loc.id,
       name: loc.name,
@@ -55,7 +60,10 @@ export async function GET() {
     };
   });
 
-  return NextResponse.json({ locations: payload, summary: countStatuses(overall) });
+  return NextResponse.json({
+    locations: payload,
+    summary: { ...countStatuses(overall), comingSoon },
+  });
 }
 
 /** POST /api/locations — a new restaurant, placed on the map from its street address. */

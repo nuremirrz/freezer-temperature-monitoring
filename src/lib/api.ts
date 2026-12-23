@@ -32,9 +32,21 @@ export interface LocationSummary {
   unitCounts: StatusCounts;
 }
 
+/**
+ * The header above the locations list.
+ *
+ * Restaurants with nothing installed are counted apart rather than folded into offline. They
+ * are offline in the sense that nothing is reporting, but there are dozens of them and three
+ * of the real kind: mixed together, a sensor that actually went quiet would vanish into the
+ * crowd, and "Offline" would stop being a number worth reading.
+ */
+export interface LocationsSummary extends StatusCounts {
+  comingSoon: number;
+}
+
 export interface LocationsResponse {
   locations: LocationSummary[];
-  summary: StatusCounts;
+  summary: LocationsSummary;
 }
 
 export interface LastReading {
