@@ -21,8 +21,16 @@ export function deriveUnitStatus(openAlerts: OpenAlertLike[], hasReading: boolea
   return "normal";
 }
 
-/** Worst unit wins: alert > offline > normal. */
+/**
+ * Worst unit wins: alert > offline > normal.
+ *
+ * A restaurant with nothing installed is offline, not normal. The rest of this function asks
+ * "is any unit bad?", and for an empty list the answer is no — so a place we have never put a
+ * sensor in used to come out green, indistinguishable on the map from one we are actually
+ * watching. Green has to mean "we are looking and it is fine"; here we are not looking.
+ */
 export function deriveLocationStatus(unitStatuses: UnitStatus[]): LocationStatus {
+  if (unitStatuses.length === 0) return "offline";
   if (unitStatuses.includes("alert")) return "alert";
   if (unitStatuses.includes("offline")) return "offline";
   return "normal";

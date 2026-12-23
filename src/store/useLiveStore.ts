@@ -197,11 +197,22 @@ export const useLiveStore = create<LiveState>((set, get) => ({
 /** Sorted list for the sidebar: problems first, or by store number. */
 const STATUS_ORDER = { alert: 0, offline: 1, normal: 2 } as const;
 
+/**
+ * A restaurant with nothing installed reads as offline, which is honest — it is not being
+ * watched — but it is not a problem to deal with either, and there are dozens of them while
+ * there are a handful of real ones. Left alone they would fill the top of "Alerts first" and
+ * push the restaurants that actually need attention off the screen. So they sink below
+ * everything, whatever their status says.
+ */
+const notInstalled = (l: LocationSummary) => (l.unitsTotal === 0 ? 1 : 0);
+
 export function sortLocations(locations: LocationSummary[], mode: SortMode): LocationSummary[] {
   const byName = (a: LocationSummary, b: LocationSummary) => a.name.localeCompare(b.name, "en", { numeric: true });
   return [...locations].sort((a, b) =>
     mode === "alerts"
-      ? STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || byName(a, b)
+      ? notInstalled(a) - notInstalled(b) ||
+        STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
+        byName(a, b)
       : byName(a, b),
   );
 }
