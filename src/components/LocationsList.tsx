@@ -159,7 +159,18 @@ export default function LocationsList({
               loc.id === selectedId ? "bg-page" : "hover:bg-page/60"
             }`}
           >
-            <StatusIcon status={loc.status} />
+            {/* A restaurant with nothing installed carries "offline" -- nothing reports, because
+                there is nothing to report -- so StatusIcon would draw it the same grey minus as a
+                freezer that has genuinely gone quiet, which is the confusion this row is trying to
+                undo. It gets the ring the map gives it, in the colour of the label beside it: the
+                map's shape so the two read as one state, the label's colour so it cannot be taken
+                for grey. StatusIcon itself is untouched -- it also draws individual units, and
+                there "offline" really does mean offline. */}
+            {loc.unitsTotal === 0 ? (
+              <span aria-hidden className="size-[18px] shrink-0 rounded-full border-2 border-warn" />
+            ) : (
+              <StatusIcon status={loc.status} />
+            )}
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-medium">{loc.name}</div>
               <div className="truncate text-xs text-muted">
