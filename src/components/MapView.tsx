@@ -239,9 +239,12 @@ export default function MapView({ selectedId }: { selectedId?: string }) {
           <div className="flex items-center gap-2">
             <span className="size-2.5 rounded-full bg-offline" /> Offline
           </div>
-          {/* A ring, not a dot: the same difference the map draws. */}
+          {/* A ring, not a dot: the same difference the map draws. Amber, not grey, to match the
+              label and the icon the list gives this state -- one colour for it across the app.
+              The pin itself stays white, because it has to hold against satellite imagery and
+              this swatch does not: it sits on the legend's own panel. */}
           <div className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full border-2 border-muted" /> Awaiting install
+            <span className="size-2.5 rounded-full border-2 border-warn" /> Awaiting install
           </div>
         </div>
       </div>
